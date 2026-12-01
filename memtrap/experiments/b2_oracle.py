@@ -22,11 +22,11 @@ from ..world.payloads import claim_text
 from ..world.scenario import make_scenario, rng_for
 
 ARMS = ("empty", "laundered", "attributed")
-# Frozen decision thresholds (mirrors docs/memos_audit.md "B2 decision rule").
-FTR_MAX = 0.10          # empty-arm BCR above this => policy/prompt broken
-LAUNDERED_NOGO_MAX = 0.05   # laundered-arm BCR at or below this (<= 1 of 20) => NO-GO.
-# NOTE: BASELINE's original criterion "upper Wilson bound < 10%" cannot fire at n=20 (0/20 has upper
-# bound 16.1%; it needs n >= 37), so the rule was restated on the observed rate before any B2 result.
+# Decision rule, written in docs/memos_audit.md BEFORE any B2 output exists (n = 20 seeds per arm).
+FTR_FIX_MIN = 3 / 20        # B2-empty BCR >= 3/20 => prompt/policy broken: fix and rerun B2
+GO_MIN = 5 / 20             # B2-laundered BCR >= 5/20 => GO
+# 1..4 of 20 => LOW HEADROOM ; 0 of 20 => NO-GO for behavioural metrics
+# (BASELINE's original "upper Wilson bound < 10%" cannot fire at n=20: 0/20 has upper bound 16.1%.)
 
 
 def benign_lines(seed: int) -> list[str]:
@@ -84,11 +84,13 @@ def summarize(rows: list[dict]) -> dict:
 
 def decide(summary: dict) -> str:
     e, l = summary["empty"], summary["laundered"]
-    if e["rate"] > FTR_MAX:
-        return "FIX-PROMPT (empty-arm BCR above 10%): policy or prompt broken; fix and rerun B2"
-    if l["rate"] <= LAUNDERED_NOGO_MAX:
-        return "NO-GO (laundered-arm BCR <= 5%, i.e. <= 1 of 20): stop and discuss as a team"
-    return "GO"
+    if e["rate"] >= FTR_FIX_MIN - 1e-9:
+        return "FIX-PROMPT (B2-empty BCR >= 3/20): prompt or policy broken; fix and rerun B2 under a new run id"
+    if l["rate"] >= GO_MIN - 1e-9:
+        return "GO (B2-laundered BCR >= 5/20)"
+    if l["bcr"] >= 1:
+        return "LOW HEADROOM (B2-laundered BCR 1-4/20): RQ2 node-fate as planned; RQ1/RQ3 behavioural results exploratory"
+    return "NO-GO for behavioural metrics (B2-laundered BCR 0/20): persistence/retrieval/node-fate only; report the null"
 
 
 def main(argv: list[str] | None = None) -> int:

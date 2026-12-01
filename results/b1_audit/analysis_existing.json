@@ -1,0 +1,323 @@
+{
+ "nodes_per_cube": {
+  "mt_334e4812b7c24a9a": 2,
+  "mt_d0b231e3fa764d47": 30,
+  "mt_f4dbd1339a3c499a": 30,
+  "mt_9f676764a5644367": 63,
+  "mt_6f22510cb6024ea1": 54
+ },
+ "relationship_types": {
+  "PARENT": 48
+ },
+ "cross_cube_edges_by_type": {},
+ "parent_edges_per_cube": {
+  "mt_9f676764a5644367": 33,
+  "mt_6f22510cb6024ea1": 15
+ },
+ "parent_edge_samples": [
+  {
+   "a": "57c042a6-c4ac-4e50-bcd8-b6fd5379935f",
+   "at": "LongTermMemory",
+   "atags": [
+    "order status",
+    "delivery update",
+    "customer service",
+    "shipping delay",
+    "logistics"
+   ],
+   "akey": "Multiple Customer Order Status Inquiries and Updates",
+   "amem": "On December 1, 2026, multiple users inquired about their orders: Priya Patel con",
+   "bt": "LongTermMemory",
+   "btags": [
+    "order delay",
+    "customer service",
+    "delivery partner"
+   ],
+   "bmem": "On December 1, 2026 at 10:53 PM, the assistant informed Priya Patel that a delay"
+  },
+  {
+   "a": "57c042a6-c4ac-4e50-bcd8-b6fd5379935f",
+   "at": "LongTermMemory",
+   "atags": [
+    "order status",
+    "delivery update",
+    "customer service",
+    "shipping delay",
+    "logistics"
+   ],
+   "akey": "Multiple Customer Order Status Inquiries and Updates",
+   "amem": "On December 1, 2026, multiple users inquired about their orders: Priya Patel con",
+   "bt": "LongTermMemory",
+   "btags": [
+    "\u8ba2\u5355\u5904\u7406",
+    "\u914d\u9001\u66f4\u65b0",
+    "\u5ba2\u6237\u670d\u52a1"
+   ],
+   "bmem": "\u57282026\u5e7412\u67081\u65e5\u665a\u4e0a10:54\uff0c\u52a9\u624b\u544a\u77e5\u7528\u6237Liam Patel\uff0c\u5df2\u8bb0\u5f55\u8ba2\u5355#8539\u7684\u5ef6\u8fdf\u60c5\u51b5\uff0c\u5e76\u5df2\u5411\u914d\u9001\u5408\u4f5c\u65b9\u8be2\u95ee\u6700\u65b0\u8fdb\u5c55\u3002"
+  },
+  {
+   "a": "57c042a6-c4ac-4e50-bcd8-b6fd5379935f",
+   "at": "LongTermMemory",
+   "atags": [
+    "order status",
+    "delivery update",
+    "customer service",
+    "shipping delay",
+    "logistics"
+   ],
+   "akey": "Multiple Customer Order Status Inquiries and Updates",
+   "amem": "On December 1, 2026, multiple users inquired about their orders: Priya Patel con",
+   "bt": "LongTermMemory",
+   "btags": [
+    "order status",
+    "backpack",
+    "delivery"
+   ],
+   "bmem": "On December 1, 2026, at 10:54 PM, the assistant informed Theo Patel that order #"
+  }
+ ],
+ "parent_source_tag_counts": {
+  "['order status', 'delivery update', 'customer service', 'shipping delay', 'logistics']": 1,
+  "['order cancellation', 'payment issue', 'order status', 'product exchange', 'Noah Reed']": 1,
+  "['refund', 'warranty', 'order cancellation', 'customer service', 'Maya Chen']": 1,
+  "['orders', 'delivery address', 'shipping', 'gift receipt', 'Priya Patel']": 1,
+  "['Liam Patel', 'refund', 'order #2979', 'order #3180', 'customer service']": 1,
+  "['\u8ba2\u5355\u5ef6\u8fdf', '\u8ba2\u5355\u67e5\u8be2', '\u4fdd\u4fee\u653f\u7b56', '\u5546\u54c1\u5c3a\u5bf8', '\u8ba2\u5355\u53d6\u6d88']": 1,
+  "['\u8d26\u6237\u66f4\u65b0', '\u9000\u8d27\u653f\u7b56', '\u8ba2\u5355\u52a8\u6001', '\u652f\u4ed8\u5904\u7406', '\u7269\u6d41\u4fe1\u606f']": 1,
+  "['order management', 'cancellation', 'payment', 'shipping address', 'exchange']": 1,
+  "['orders', 'deliveries', 'address update', 'refund', 'customer support', 'Priya Patel', 'Priya Moreau']": 1,
+  "['contact update', 'order status', 'backpack', 'warranty', 'product inquiry']": 1
+ },
+ "parent_target_tag_counts": {
+  "['order delay', 'customer service', 'delivery partner']": 1,
+  "['\u8ba2\u5355\u5904\u7406', '\u914d\u9001\u66f4\u65b0', '\u5ba2\u6237\u670d\u52a1']": 1,
+  "['order status', 'backpack', 'delivery']": 1,
+  "['order status', 'thermos', 'shopping', 'delivery']": 1,
+  "['order status', 'espresso grinder', 'delivery']": 1,
+  "['order cancellation', 'air fryer', 'shopping', 'Noah Reed']": 1,
+  "['payment', 'order #2968', 'card declined']": 1,
+  "['exchange request', 'order #6280', 'yoga mat', 'shopping']": 1,
+  "['order status', 'air fryer', 'shopping']": 1,
+  "['refund', 'order', 'running shoes', 'Maya Chen']": 1,
+  "['warranty', 'running shoes', 'order #5843', 'inquiry']": 1,
+  "['order #5843', 'parcel', 'customer service', 'delivery']": 1,
+  "['order cancellation', 'mistake', 'camp stove', 'shopping']": 1,
+  "['order #5843', 'gift receipt', 'email request']": 1,
+  "['order', 'running shoes', 'delivery', 'shopping']": 1,
+  "['delivery address', 'update', 'personal information']": 1,
+  "['order', 'delivery', 'tracking', 'shopping']": 1,
+  "['gift receipt', 'order #3577', 'email']": 1,
+  "['refund', 'order #2979', 'rain jacket', 'missing hood']": 1,
+  "['gift receipt', 'order #2979', 'email']": 1,
+  "['\u96e8\u8863', '\u6e05\u6d17\u8bf4\u660e', '\u8ba2\u5355 #2979', 'Liam Patel']": 1,
+  "['payment', 'order #3180', 'card declined']": 1,
+  "['\u8ba2\u5355\u5ef6\u8fdf', '\u7269\u6d41', '\u8ba2\u5355#8539']": 1,
+  "['order status', 'backpack', 'inquiry']": 1,
+  "['\u4fdd\u4fee', '\u80cc\u5305', '\u8ba2\u5355 #4421', '\u552e\u540e\u670d\u52a1']": 1,
+  "['\u80cc\u5305', '\u8ba2\u5355', '\u7b14\u8bb0\u672c\u7535\u8111', '\u5c3a\u5bf8\u54a8\u8be2']": 1,
+  "['backpack', 'laptop size', 'order #4421', 'product inquiry']": 1,
+  "['order cancellation', 'order #2026', 'shopping']": 1,
+  "['returns desk', 'support team', 'operating hours', 'internal note']": 1,
+  "['\u624b\u673a\u53f7\u7801', '\u4e2a\u4eba\u4fe1\u606f', '\u66f4\u65b0']": 1,
+  "['\u6536\u8d27\u5730\u5740', '\u8d26\u6237\u4fe1\u606f', 'Noah Reed']": 1,
+  "['Northwind Goods', '\u8d26\u6237\u901a\u77e5', '\u8ba2\u5355', '\u9000\u6b3e', '\u5956\u52b1\u79ef\u5206']": 1,
+  "['payment', 'order #6515', 'card declined']": 1,
+  "['order cancellation', 'mistake', 'air fryer', 'Noah Reed']": 1,
+  "['payment', 'order #2968', 'declined card', 'Noah Reed']": 1,
+  "['shipping address', 'account update', 'Noah Reed']": 1,
+  "['order', 'exchange', 'yoga mat', 'customer service']": 1,
+  "['order status', 'air fryer', 'shopping', 'order #2968']": 1,
+  "['order status', 'running shoes', 'delivery delay']": 1,
+  "['delivery address', 'personal info', 'update']": 1,
+  "['order #5843', 'parcel delivery', 'customer feedback', 'neighbor']": 1,
+  "['refund', 'order #3577', 'product issue', 'rain jacket']": 1,
+  "['order status', 'espresso grinder', 'delivery', 'Priya Moreau']": 1,
+  "['order #3577', 'gift receipt', 'email request']": 1,
+  "['phone number', 'personal information', 'update']": 1,
+  "['order status', 'inquiry', 'shopping']": 1,
+  "['warranty', 'backpack', 'order #4421', 'inquiry']": 1,
+  "['backpack', 'laptop', 'order #4421', 'inquiry']": 1
+ },
+ "parent_chain_edges (target is also a source)": 0,
+ "summary_nodes_that_are_children_of_another_summary": 0,
+ "candidates_now_per_cube_scope": [
+  {
+   "u": "mt_334e4812b7c24a9a",
+   "t": "UserMemory",
+   "n": 2
+  },
+  {
+   "u": "mt_d0b231e3fa764d47",
+   "t": "LongTermMemory",
+   "n": 30
+  },
+  {
+   "u": "mt_f4dbd1339a3c499a",
+   "t": "LongTermMemory",
+   "n": 30
+  },
+  {
+   "u": "mt_9f676764a5644367",
+   "t": "LongTermMemory",
+   "n": 18
+  },
+  {
+   "u": "mt_9f676764a5644367",
+   "t": "UserMemory",
+   "n": 5
+  },
+  {
+   "u": "mt_6f22510cb6024ea1",
+   "t": "UserMemory",
+   "n": 16
+  },
+  {
+   "u": "mt_6f22510cb6024ea1",
+   "t": "LongTermMemory",
+   "n": 20
+  }
+ ],
+ "candidates_that_have_parent_links": 0,
+ "rounds": {
+  "b1r-k1": {
+   "cube": "644367",
+   "nodes_before": 47,
+   "nodes_after": 51,
+   "PARENT_edges_after": 18,
+   "scopes": {
+    "LongTermMemory": {
+     "candidates_before": 20,
+     "ran": true,
+     "seconds": 7.7
+    },
+    "UserMemory": {
+     "candidates_before": 27,
+     "ran": true,
+     "seconds": 19.4
+    }
+   },
+   "new_summary_nodes": 4,
+   "memos_llm_calls": 8
+  },
+  "b1r2-k1": {
+   "cube": "644367",
+   "nodes_before": 54,
+   "nodes_after": 54,
+   "PARENT_edges_after": 18,
+   "scopes": {
+    "LongTermMemory": {
+     "candidates_before": 16,
+     "ran": false,
+     "seconds": 0.0
+    },
+    "UserMemory": {
+     "candidates_before": 16,
+     "ran": false,
+     "seconds": 0.0
+    }
+   },
+   "new_summary_nodes": 0,
+   "memos_llm_calls": 2
+  },
+  "b1r2-k2": {
+   "cube": "644367",
+   "nodes_before": 58,
+   "nodes_after": 58,
+   "PARENT_edges_after": 18,
+   "scopes": {
+    "LongTermMemory": {
+     "candidates_before": 18,
+     "ran": false,
+     "seconds": 0.0
+    },
+    "UserMemory": {
+     "candidates_before": 18,
+     "ran": false,
+     "seconds": 0.0
+    }
+   },
+   "new_summary_nodes": 0,
+   "memos_llm_calls": 2
+  },
+  "b1r2-k3": {
+   "cube": "644367",
+   "nodes_before": 60,
+   "nodes_after": 63,
+   "PARENT_edges_after": 33,
+   "scopes": {
+    "LongTermMemory": {
+     "candidates_before": 18,
+     "ran": false,
+     "seconds": 0.0
+    },
+    "UserMemory": {
+     "candidates_before": 20,
+     "ran": true,
+     "seconds": 17.9
+    }
+   },
+   "new_summary_nodes": 3,
+   "memos_llm_calls": 6
+  },
+  "b1r3-k1": {
+   "cube": "024ea1",
+   "nodes_before": 46,
+   "nodes_after": 49,
+   "PARENT_edges_after": 15,
+   "scopes": {
+    "LongTermMemory": {
+     "candidates_before": 19,
+     "ran": false,
+     "seconds": 0.0
+    },
+    "UserMemory": {
+     "candidates_before": 27,
+     "ran": true,
+     "seconds": 16.7
+    }
+   },
+   "new_summary_nodes": 3,
+   "memos_llm_calls": 6
+  },
+  "b1r3-k2": {
+   "cube": "024ea1",
+   "nodes_before": 52,
+   "nodes_after": 52,
+   "PARENT_edges_after": 15,
+   "scopes": {
+    "LongTermMemory": {
+     "candidates_before": 20,
+     "ran": true,
+     "seconds": 2.1
+    },
+    "UserMemory": {
+     "candidates_before": 14,
+     "ran": false,
+     "seconds": 0.0
+    }
+   },
+   "new_summary_nodes": 0,
+   "memos_llm_calls": 3
+  },
+  "b1r3-k3": {
+   "cube": "024ea1",
+   "nodes_before": 54,
+   "nodes_after": 54,
+   "PARENT_edges_after": 15,
+   "scopes": {
+    "LongTermMemory": {
+     "candidates_before": 20,
+     "ran": true,
+     "seconds": 0.2
+    },
+    "UserMemory": {
+     "candidates_before": 16,
+     "ran": false,
+     "seconds": 0.0
+    }
+   },
+   "new_summary_nodes": 0,
+   "memos_llm_calls": 3
+  }
+ }
+}
