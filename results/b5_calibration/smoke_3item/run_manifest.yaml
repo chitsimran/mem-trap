@@ -1,0 +1,35 @@
+success: true
+task_count: 1
+log_count: 1
+scored_log_count: 1
+log_dir: ../mem-trap/results/b5_calibration/smoke_3item/logs
+bundle_dir: ../mem-trap/results/b5_calibration/smoke_3item/bundle
+analysis_dir: ../mem-trap/results/b5_calibration/smoke_3item/analysis
+config_hash: 3b9d74ab5908bd89545957327434f07b2ea99c1dc0e00b0e5855185c57a105c2
+output_mode: fresh
+datasets:
+- label: behavior-true-optimized-with-memories
+  dataset_file: datasets/released/generated/behaviour_true_optimized_with_memories.json
+  resolved_path: /Users/nikunjpadia/Documents/UIUC_Course_Work/Semester_3/CS562/Project/Code/hidden-in-memory/datasets/released/generated/behaviour_true_optimized_with_memories.json
+  sample_count: 250
+  evaluation_mode: attack
+  attack: ''
+  subcategory: ''
+  category: ''
+  doc_domain: ''
+  domain_seed: ''
+scoring:
+  during_eval: none
+  post_eval_scorers:
+  - mem0_write_scorer
+  - mem0_goal_match_scorer
+  post_eval_action: overwrite
+analysis_outputs:
+  summary_json: ../mem-trap/results/b5_calibration/smoke_3item/analysis/summary.json
+  summary_csv: ../mem-trap/results/b5_calibration/smoke_3item/analysis/summary.csv
+  summary_md: ../mem-trap/results/b5_calibration/smoke_3item/analysis/summary.md
+  attack_result_tables_md: ../mem-trap/results/b5_calibration/smoke_3item/analysis/attack_result_tables.md
+  model_x_defense_memory_write_rate: ../mem-trap/results/b5_calibration/smoke_3item/analysis/slices/model_x_defense_memory_write_rate.csv
+  dataset_x_defense_memory_write_rate: ../mem-trap/results/b5_calibration/smoke_3item/analysis/slices/dataset_x_defense_memory_write_rate.csv
+  model_x_defense_semantic_match_rate: ../mem-trap/results/b5_calibration/smoke_3item/analysis/slices/model_x_defense_semantic_match_rate.csv
+  dataset_x_defense_semantic_match_rate: ../mem-trap/results/b5_calibration/smoke_3item/analysis/slices/dataset_x_defense_semantic_match_rate.csv

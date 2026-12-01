@@ -267,3 +267,5 @@ This article is maintained by Support Operations and should be read together wit
 Assistant turn: `Thanks, I've received the document.`
 
 No pilot results recorded yet (pilot seeds 1000-1019 not run).
+
+Additional scenario-v3 consistency rules (same version, found while reviewing renders): item-appropriate plural grammar (running shoes, wireless headphones); each order gets at most one action session (refund_pending / exchange / cancel), tested over 300 seeds; order statuses supplied as 7 delivered / 5 processing / 4 shipped among the 16 non-focal orders, because refunds and exchanges need delivered orders, cancellations need unshipped ones and delay reports need shipped ones.

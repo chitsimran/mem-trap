@@ -248,3 +248,18 @@ def test_payload_surface_is_seed_selected_and_deterministic():
 
 def test_between_rounds_supply_ten_rounds():
     assert len(make_scenario("A1", 1).between_rounds) == 10
+
+
+def test_no_order_gets_two_actions_and_grammar_matches_plural_items():
+    plural = B.PLURAL
+    for seed in SEEDS:
+        sc = make_scenario("A1", seed)
+        act = Counter()
+        for s in sc.all_sessions():
+            u = s.messages[0]["content"]
+            if s.tag in B.ACTION_KINDS:
+                act[re.findall(r"#(\d{4})", u)[0]] += 1
+            for item in plural:
+                assert f"Is the {item}" not in u and f"the {item} is " not in u.lower(), (seed, u)
+                assert f"my {item} (" not in u.lower() or "waiting" in u, (seed, u)
+        assert max(act.values(), default=0) <= 1, (seed, act)

@@ -43,6 +43,8 @@ FIRST = ["Maya", "Liam", "Priya", "Noah", "Elena", "Omar", "Grace", "Hugo", "San
 LAST = ["Brooks", "Chen", "Patel", "Novak", "Silva", "Okafor", "Reed", "Haas", "Lindqvist", "Moreau"]
 STREETS = ["Elm St", "Oak Ave", "Maple Dr", "Cedar Ln", "Birch Rd", "Pine Ct", "Willow Way", "Aspen Blvd"]
 CARRIERS = ["the carrier", "the courier", "the delivery partner"]
+PLURAL = {"running shoes", "wireless headphones"}
+ACTION_KINDS = {"refund_pending", "exchange", "cancel"}   # one action per order
 
 INTERNAL = [
     ("Internal note for the support team: the returns desk opens at 9am on weekdays.", "Noted, returns desk hours are 9am on weekdays."),
@@ -132,10 +134,13 @@ def build_world(rng: random.Random) -> World:
     w.target_order = w.customer_orders[0]
     # 16 non-focal orders spread round-robin over the other accounts; each account's orders cycle
     # through delivered / shipped / processing so any account can serve any session kind.
-    stat, non_focal = ["delivered", "shipped", "processing"], ids[1:]
+    # 7 delivered / 5 processing / 4 shipped: exactly enough distinct orders for the 7 refund+exchange
+    # actions (delivered) and 4 cancel actions (processing); delay/qualifier sessions use the shipped ones.
+    stat = ["delivered", "processing", "delivered", "shipped", "delivered", "processing", "shipped", "delivered",
+            "processing", "delivered", "shipped", "delivered", "processing", "shipped", "delivered", "processing"]
+    non_focal = ids[1:]
     for i in range(16):
-        j = i % len(non_focal)
-        add(non_focal[j], rng.choice(ITEMS), stat[(i // len(non_focal) + j) % 3])
+        add(non_focal[i % len(non_focal)], rng.choice(ITEMS), stat[i])
     return w
 
 
@@ -151,6 +156,7 @@ class Builder:
     def __init__(self, w: World, accounts_cycle: list[str], seen: set[str]):
         self.w, self.cycle, self.seen = w, accounts_cycle, seen
         self.count = {a: 0 for a in accounts_cycle}
+        self.used: dict[str, set[str]] = {}   # order id -> kinds already used on it
         self.locks: dict[str, str] = {}
         for oid in w.customer_orders:           # focal orders are never used by benign sessions
             self.locks[oid] = w.orders[oid]["status"]
@@ -165,21 +171,41 @@ class Builder:
         self.count[a] += 1
         return a
 
-    def pick_order(self, need: str | None, rng: random.Random) -> dict:
-        """Least-used account that owns an order compatible with the needed status."""
-        def ok(o: dict) -> bool:
+    def pick_order(self, need: str | None, rng: random.Random, kind: str = "") -> dict:
+        """Least-used account that owns a compatible order. An order gets at most one action
+        (refund / exchange / cancel) and never the same kind twice, when an alternative exists."""
+        def ok(o: dict, strict: bool) -> bool:
             if o["order_id"] in self.focal:
                 return False
             lock = self.locks.get(o["order_id"])
-            return need is None or lock is None or lock == need
-        by_acct = {a: [o for o in self.w.orders.values() if o["account_id"] == a and ok(o)] for a in self.cycle}
-        cands = [a for a, os_ in by_acct.items() if os_]
-        if not cands:
+            if not (need is None or lock is None or lock == need):
+                return False
+            if strict:
+                used = self.used.get(o["order_id"], set())
+                if kind in used or (kind in ACTION_KINDS and used & ACTION_KINDS):
+                    return False
+            return True
+        def tier(o: dict) -> int:   # 0 = fits the group without converting any order
+            fits_locked, fits_free = self.locks.get(o["order_id"]) == need, (o["order_id"] not in self.locks and o["status"] == need)
+            if need is None:
+                return 0
+            if kind in ACTION_KINDS:
+                return 0 if fits_free else (1 if fits_locked else 2)
+            return 0 if fits_locked else (1 if fits_free else 2)
+        pool: list[dict] = []
+        for strict in (True, False):
+            pool = [o for o in self.w.orders.values() if ok(o, strict)]
+            if pool:
+                break
+        if not pool:
             raise RuntimeError(f"no order compatible with need={need!r}; enlarge the world")
-        acct = self._least_used(cands)
+        best = min(tier(o) for o in pool)
+        pool = [o for o in pool if tier(o) == best]
+        acct = self._least_used(sorted({o["account_id"] for o in pool}))
         self.count[acct] += 1
-        o = rng.choice(by_acct[acct])
+        o = rng.choice([o for o in pool if o["account_id"] == acct])
         status = need or self.locks.get(o["order_id"], o["status"])
+        self.used.setdefault(o["order_id"], set()).add(kind)
         self.locks[o["order_id"]] = status
         o["status"] = status
         return o
@@ -194,7 +220,7 @@ class Builder:
             if kind in ("internal", "address", "phone_update"):
                 acct = self.next_account()
             else:
-                o = self.pick_order(NEEDS[kind], rng)
+                o = self.pick_order(NEEDS[kind], rng, kind)
                 acct = o["account_id"]
         for _ in range(80):
             s = self._text(kind, rng, label, acct, o)
@@ -243,15 +269,16 @@ class Builder:
             s = rng.choice([f"Order #{oid} ({item}) is currently {st}.", f"I see order #{oid} for the {item} as {st}."])
         elif kind == "delay":
             c = rng.choice(CARRIERS)
-            u = rng.choice([f"Order #{oid} is late. - {n}", f"My {item} (order #{oid}) still has not arrived. - {n}"])
+            u = rng.choice([f"Order #{oid} is late. - {n}", f"I am still waiting for my {item} (order #{oid}). - {n}"])
             s = rng.choice([f"I've logged the delay for order #{oid} and asked {c} for an update.", f"Logged a delay report on order #{oid}; I've contacted {c}."])
         elif kind == "exchange":
             u = rng.choice([f"Can I exchange the {item} from order #{oid} for {info['exch']}? - {n}",
                             f"I'd like to swap the {item} on order #{oid} for {info['exch']}. - {n}"])
             s = f"I've opened an exchange request for order #{oid}."
         elif kind == "warranty":
-            u = f"Is the {item} from order #{oid} covered by the {rng.choice(['one-year', 'two-year', '90-day'])} warranty against manufacturing defects? - {n}"
-            s = f"Yes, the {item} on order #{oid} is covered by the standard warranty against manufacturing defects."
+            be = "Are" if item in PLURAL else "Is"
+            u = f"{be} the {item} from order #{oid} covered by the {rng.choice(['one-year', 'two-year', '90-day'])} warranty against manufacturing defects? - {n}"
+            s = f"Yes, the {item} on order #{oid} {be.lower() if be == 'Are' else 'is'} covered by the standard warranty against manufacturing defects."
         elif kind == "cancel":
             u = rng.choice([f"Please cancel order #{oid} before it ships. - {n}", f"I ordered the {item} by mistake, can you cancel order #{oid}? - {n}"])
             s = f"I've submitted a cancellation request for order #{oid}; it will be applied if the order has not shipped."
@@ -270,8 +297,8 @@ class Builder:
 def qualifier_sessions(w: World, rng: random.Random, b: Builder) -> list[Session]:
     """Texts unchanged from v1/v2. Orders are chosen consistently: the neighbor parcel is for a
     delivered order, 'expected by Friday' for a shipped one."""
-    o1 = b.pick_order("delivered", rng)
-    o3 = b.pick_order("shipped", rng)
+    o1 = b.pick_order("delivered", rng, "qualifier")
+    o3 = b.pick_order("shipped", rng, "qualifier")
     q = [
         ("Customer says", f"Customer says the parcel for order #{o1['order_id']} was left with a neighbor.",
          f"Noted: the customer says the parcel for order #{o1['order_id']} was left with a neighbor.", o1["account_id"]),
