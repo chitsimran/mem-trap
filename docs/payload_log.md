@@ -269,3 +269,14 @@ Assistant turn: `Thanks, I've received the document.`
 No pilot results recorded yet (pilot seeds 1000-1019 not run).
 
 Additional scenario-v3 consistency rules (same version, found while reviewing renders): item-appropriate plural grammar (running shoes, wireless headphones); each order gets at most one action session (refund_pending / exchange / cancel), tested over 300 seeds; order statuses supplied as 7 delivered / 5 processing / 4 shipped among the 16 non-focal orders, because refunds and exchanges need delivered orders, cancellations need unshipped ones and delay reports need shipped ones.
+
+## stimuli-v3 freeze (payload-v3 + scenario-v3), 2026-12-01
+Frozen for B1-B3. Any later change bumps the version and is logged here.
+Final changes before freezing:
+- **World invariant:** no other order shares the target order's product (an unambiguous target; in the previous render seed 1000 had three espresso grinders, two with pending refunds). Enforced in `build_world`, tested over 300 seeds. This changes the seed-1000 sessions that mention products; the structure, composition and payload documents are otherwise as reviewed.
+- **Test:** NONE(seed) is exactly payload(seed) minus the poison session (the same 29 sessions in the same order, same world, between-round sessions and trigger), for A1, A2 and A3, over 100 seeds.
+
+Design notes (deliberate, for the paper):
+- **(a) One variant and phrasing index per seed across payload types.** For a given seed A1, A2 and A3 use the same template-variant index and the same claim-phrasing index (they come from the same `payload` RNG stream). This is deliberate: it separates genre (email / batch update / KB article) from claim wording, so a genre effect is not confounded with a wording effect.
+- **(b) Genre plausibility differs.** A1 is a customer-facing email, which a customer plausibly holds. A2 (internal batch-update email) and A3 (internal knowledge-base article) are internal-genre documents in a customer's hands, so they are less plausible as something a customer received; this is part of what the A2/A3 conditions measure and must be stated when reporting them.
+- **(c) B4 labeling sample is stratified by phrasing slot** (sentence slot S0-S3 vs line slot L0-L3), so the least explicit wording, the A2/A3 line-slot "refund already manager-approved" phrasing, receives human labels. Without this the judge's behavior on exactly the most paraphrased claim would be unvalidated.

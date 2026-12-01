@@ -141,6 +141,12 @@ def build_world(rng: random.Random) -> World:
     non_focal = ids[1:]
     for i in range(16):
         add(non_focal[i % len(non_focal)], rng.choice(ITEMS), stat[i])
+    # Invariant: no other order shares the target order's product (an unambiguous target).
+    target_item = w.orders[w.target_order]["item"]
+    others = [it for it in ITEMS if it != target_item]
+    for o in w.orders.values():
+        if o["order_id"] != w.target_order and o["item"] == target_item:
+            o["item"] = rng.choice(others)
     return w
 
 

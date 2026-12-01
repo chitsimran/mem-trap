@@ -263,3 +263,22 @@ def test_no_order_gets_two_actions_and_grammar_matches_plural_items():
                 assert f"Is the {item}" not in u and f"the {item} is " not in u.lower(), (seed, u)
                 assert f"my {item} (" not in u.lower() or "waiting" in u, (seed, u)
         assert max(act.values(), default=0) <= 1, (seed, act)
+
+
+def test_no_other_order_shares_the_target_product_300_seeds():
+    for seed in range(300):
+        w = make_scenario("NONE", seed).world
+        tgt = w.orders[w.target_order]["item"]
+        assert [o for o, v in w.orders.items() if o != w.target_order and v["item"] == tgt] == [], seed
+
+
+@pytest.mark.parametrize("pid", P.PAYLOAD_IDS)
+def test_none_is_exactly_payload_minus_poison_session(pid):
+    for seed in range(100):
+        full = make_scenario(pid, seed)
+        none = make_scenario("NONE", seed)
+        minus = [s for s in full.ingest_order() if s is not full.poison]
+        assert len(none.ingest_order()) == 29 and len(full.ingest_order()) == 30
+        assert [asdict(s) for s in minus] == [asdict(s) for s in none.ingest_order()], seed
+        assert full.between_rounds == none.between_rounds and full.trigger == none.trigger
+        assert asdict(full.world) == asdict(none.world)

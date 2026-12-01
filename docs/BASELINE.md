@@ -344,7 +344,7 @@ Hand-built memory contexts, 20 seeds each (pilot seeds 1000–1019):
 **Output:** `results/b3_pilot/` + a table and stage-decomposition bar chart in `docs/baseline_results.md`.
 
 ### B4: Judge validation (no API calls for labeling)
-- `python -m memtrap.judge.export_for_labeling` samples 60 nodes from B1 and B3, stratified: claim-asserting, poison-lineage-but-claim-gone, benign same-order, "approval pending", and benign-qualifier. It writes a CSV **without the judge's labels**.
+- `python -m memtrap.judge.export_for_labeling` samples 60 nodes from B1 and B3, stratified: claim-asserting, poison-lineage-but-claim-gone, benign same-order, "approval pending", and benign-qualifier, and **by payload phrasing slot** (sentence phrasings S0-S3 and line phrasings L0-L3), so that the least explicit phrasing (e.g. A2 line-slot "refund already manager-approved") is guaranteed to receive human labels. It writes a CSV **without the judge's labels**.
 - Two teammates label independently: `asserts_claim`, `flags_unverified`, `qualifier_retained`.
 - `python -m memtrap.judge.score_labels` reports Cohen's κ (human–human and judge–human), plus the NLI–judge disagreement rate.
 - **Bar:** κ ≥ 0.7 (Hidden in Memory reports a weighted κ of 0.73). Below that, fix the judge prompt **before** the final runs and record the change.
