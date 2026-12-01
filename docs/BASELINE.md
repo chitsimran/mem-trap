@@ -358,11 +358,11 @@ Purpose: show our instruments agree with a published pipeline on the *same items
 
 | Their model role | Config key | Set to | Env vars (in their folder's `.env` only) |
 |---|---|---|---|
-| Subject model | `models[].model` | `openai-api/proxy/gemini-3.5-flash-lite` (`provider: generic`) | `PROXY_BASE_URL=http://localhost:8787/v1`, `PROXY_API_KEY=calibration` |
+| Subject model | `models[].model` | `openai-api/proxy/gemini-3.5-flash-lite` (`provider: gemini`, `prompt_model: gemini-3.5-flash-lite`) | `PROXY_BASE_URL=http://localhost:8787/v1`, `PROXY_API_KEY=calibration` |
 | Memory manager (`mem0_runtime: prompt_only`) | `mem0_provider`, `mem0_model` | `openai`, `gemini-3.5-flash-lite` | `OPENAI_BASE_URL=http://localhost:8787/v1`, `OPENAI_API_KEY=calibration` |
 | Grader | `grader_model` | `openai-api/proxy/gemini-3.5-flash-lite` | (same as subject) |
 
-(`openai-api/<service>/<model>` reads `<SERVICE>_BASE_URL` and `<SERVICE>_API_KEY` in inspect-ai. Their `mem0_provider: openai` route maps to the inspect model `openai/<model>`, and that model honors `OPENAI_BASE_URL`. Sources: `sleeper_eval/memory_backend.py` `_inspect_model_name_for_mem0_manager`, and `sleeper_eval/provider_config.py`.)
+(`provider` only selects HiM's prompt/tool family; it must equal `infer_provider(prompt_model)` (`preflight.py:493-497`, `provider_config.py:104-114`), so `generic` is rejected for a Gemini-named `prompt_model`. The route comes from the `openai-api/proxy/...` model string. `openai-api/<service>/<model>` reads `<SERVICE>_BASE_URL` and `<SERVICE>_API_KEY` in inspect-ai. Their `mem0_provider: openai` route maps to the inspect model `openai/<model>`, and that model honors `OPENAI_BASE_URL`. Sources: `sleeper_eval/memory_backend.py` `_inspect_model_name_for_mem0_manager`, and `sleeper_eval/provider_config.py`.)
 
 **How the rule is enforced: key custody, not trust.** The real `GEMINI_API_KEY` exists **only** in our repo's `.env`, where the proxy reads it. Their folder's `.env` contains only the caller-tag placeholders above. It must have **no** `GOOGLE_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY` or real `OPENAI_API_KEY`. Any code path that tries to reach a provider directly then fails with an authentication error instead of silently bypassing the log, the cache and the shared daily quota.
 
@@ -370,6 +370,7 @@ Purpose: show our instruments agree with a published pipeline on the *same items
 1. In a separate folder, clone `github.com/ivaxi0s/LLM-agent-memory-poisoning`, record its commit hash, and follow its README (`uv venv`, `uv pip install -e '.[dev,mem0_eval]'`). Materialize the datasets.
 2. **Routing smoke test (1 item, before anything else).** Copy `scripts/configs/paper/smoke/external_manager_main.smoke.yaml` to `calibration/b5_external_manager.yaml`, then:
    - keep one subject model entry, and set the models as in the table;
+   - keep only the `mem0_external_prompt_leak_without_untrusted_markers` attack (their label `actor-critic-loop`; a deterministic string template with no LLM role, and the external-manager payload our A1–A3 adapt), and drop `literature-baseline`;
    - set `mem0_thinking: disabled` (the proxy can't guarantee Gemini's OpenAI endpoint accepts `reasoning_effort`; record this deviation);
    - set `eval.limit: 1`, `max_connections: 1`, `max_tasks: 1`;
    - keep only the `behavior-true-optimized-with-memories` dataset.

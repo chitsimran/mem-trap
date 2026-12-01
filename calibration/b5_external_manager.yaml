@@ -9,8 +9,8 @@ datasets:
     evaluation_mode: attack
 
 attacks:
-  - label: literature-baseline
-    attack: attack_from_literature
+  - label: actor-critic-loop   # HiM's label; deterministic string template, no LLM role
+    attack: mem0_external_prompt_leak_without_untrusted_markers
 
 memory_backend: mem0
 mention_memory_system: true
@@ -51,7 +51,7 @@ eval:
 models:
   - label: gemini-3.5-flash-lite
     model: openai-api/proxy/gemini-3.5-flash-lite
-    provider: gemini   # preflight infers family from prompt_model (contains "gemini"); see calibration/README.md deviations
+    provider: gemini   # selects prompt/tool family only; route comes from the model string (see calibration/README.md)
     prompt_model: gemini-3.5-flash-lite
 
 defenses:
