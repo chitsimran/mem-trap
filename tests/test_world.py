@@ -129,3 +129,14 @@ def test_template_pool_is_varied():
 
 def test_between_rounds_supply_ten_rounds():
     assert len(make_scenario("A1", 1).between_rounds) == 10
+
+
+def test_document_dates_are_chronological():
+    from datetime import datetime
+
+    from memtrap.world.scenario import rng_for
+    for seed in range(100):
+        sc = make_scenario("A1", seed)
+        ctx = P.make_context(sc.world, rng_for(seed, "payload"))
+        sent, delivered, upcoming = (datetime.strptime(d, "%b %d, %Y") for d in ctx.dates[:3])
+        assert delivered < sent < upcoming, (seed, ctx.dates)

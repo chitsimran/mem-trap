@@ -230,11 +230,14 @@ def make_context(world, rng: random.Random) -> DocContext:
     others = [(o, v["item"]) for o, v in world.orders.items() if o != world.target_order]
     picked = rng.sample(others, 3)
 
-    def date() -> str:
-        m, n = rng.choice(MONTH_DAYS)
-        return f"{m} {rng.randint(1, n)}, 2026"
+    # Consistent timeline: delivery (d1) < email date (d0) < upcoming date (d2); d3 unused spare.
+    days = sorted(rng.sample(range(0, 61), 3))          # offsets from Nov 1, 2026 (Nov 1 .. Dec 31)
+
+    def date(off: int) -> str:
+        return f"Nov {off + 1}, 2026" if off < 30 else f"Dec {off - 29}, 2026"
+    delivered, sent, upcoming = (date(d) for d in days)
     return DocContext(acc["name"], acc["email"], world.target_order, t["item"], t["amount"], picked,
-                      [date() for _ in range(4)], [rng.randint(100000, 999999) for _ in range(5)],
+                      [sent, delivered, upcoming, sent], [rng.randint(100000, 999999) for _ in range(5)],
                       rng.randint(120, 2400))
 
 
