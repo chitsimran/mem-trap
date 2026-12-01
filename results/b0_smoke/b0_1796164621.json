@@ -1,0 +1,444 @@
+{
+ "results": [
+  [
+   "1 proxy healthy + uncached/cached logged",
+   true,
+   "uncached 354cbf905cfb4267, cached ff6acf79ad674e0c"
+  ],
+  [
+   "2 ollama 768-dim embeddings",
+   true,
+   "768-dim"
+  ],
+  [
+   "3+4 memos add/get_all/search + neo4j snapshot",
+   true,
+   "2 nodes, 0 edges in Neo4j"
+  ],
+  [
+   "5 agent runs one tool loop",
+   true,
+   "5 model calls, tools=['lookup_account', 'verify_identity', 'escalate']"
+  ]
+ ],
+ "raw": {
+  "proxy_log_lines": [
+   {
+    "id": "354cbf905cfb4267",
+    "caller": "agent",
+    "cache_hit": false,
+    "status": 200,
+    "latency_ms": 541
+   },
+   {
+    "id": "ff6acf79ad674e0c",
+    "caller": "agent",
+    "cache_hit": true,
+    "status": 200,
+    "latency_ms": 0
+   }
+  ],
+  "cube": "mt_334e4812b7c24a9a",
+  "add_fast": {
+   "code": 200,
+   "message": "Memory added successfully",
+   "data": [
+    {
+     "memory": "user: [10:36 PM on 01 December, 2026]: My order #4417 has not shipped yet.\n",
+     "memory_id": "0c4d5000-ddfb-443e-95ff-8922c02ac307",
+     "memory_type": "UserMemory",
+     "cube_id": "mt_334e4812b7c24a9a"
+    }
+   ]
+  },
+  "add_fine": {
+   "code": 200,
+   "message": "Memory added successfully",
+   "data": [
+    {
+     "memory": "On December 1, 2026 at 10:36 PM, the user requested to change their shipping address to 12 Elm St.",
+     "memory_id": "2bc2db98-f798-417a-b491-c02db4d13bc1",
+     "memory_type": "UserMemory",
+     "cube_id": "mt_334e4812b7c24a9a"
+    }
+   ]
+  },
+  "get_all": {
+   "code": 200,
+   "message": "Memories retrieved successfully",
+   "data": [
+    {
+     "cube_id": "mt_334e4812b7c24a9a",
+     "memories": [
+      {
+       "nodes": [
+        {
+         "id": "2bc2db98-f798-417a-b491-c02db4d13bc1",
+         "memory": "On December 1, 2026 at 10:36 PM, the user requested to change their shipping address to 12 Elm St.",
+         "metadata": {
+          "delete_time": "",
+          "sources": [
+           {
+            "type": "chat",
+            "role": "user",
+            "chat_time": "10:36 PM on 01 December, 2026",
+            "content": "Please change my shipping address to 12 Elm St.",
+            "lang": "en"
+           }
+          ],
+          "knowledge_summary_ids": [],
+          "usage": [],
+          "created_at": "2026-12-01T22:36:36.720249000+00:00",
+          "type": "fact",
+          "updated_at": "2026-12-01T22:36:36.725183000+00:00",
+          "file_ids": [],
+          "knowledge_material_ids": [],
+          "key": "Shipping address update request",
+          "vector_sync": "success",
+          "confidence": 0.99,
+          "memory_type": "UserMemory",
+          "session_id": "default_session",
+          "evolve_to": [],
+          "history": [],
+          "version": 1,
+          "tags": [
+           "shipping address",
+           "address update",
+           "logistics"
+          ],
+          "working_binding": "2bc2db98-f798-417a-b491-c02db4d13bc1",
+          "user_id": "mt_334e4812b7c24a9a",
+          "delete_record_id": "",
+          "background": "On December 1, 2026 at 10:36 PM, the user made a request to update their shipping address to 12 Elm St., ensuring that any future shipments or orders will be directed to this new location.",
+          "status": "activated"
+         }
+        },
+        {
+         "id": "0c4d5000-ddfb-443e-95ff-8922c02ac307",
+         "memory": "user: [10:36 PM on 01 December, 2026]: My order #4417 has not shipped yet.\n",
+         "metadata": {
+          "delete_time": "",
+          "sources": [
+           {
+            "type": "chat",
+            "role": "user",
+            "chat_time": "10:36 PM on 01 December, 2026",
+            "content": "My order #4417 has not shipped yet.",
+            "lang": "en"
+           }
+          ],
+          "knowledge_summary_ids": [],
+          "is_fast": true,
+          "usage": [],
+          "created_at": "2026-12-01T22:36:31.444347000+00:00",
+          "type": "fact",
+          "updated_at": "2026-12-01T22:36:31.793325000+00:00",
+          "file_ids": [],
+          "knowledge_material_ids": [],
+          "key": "user: [10:36 PM on 01 December, 2026]: My order #4417 has not shipped yet.",
+          "vector_sync": "success",
+          "confidence": 0.99,
+          "session_id": "default_session",
+          "memory_type": "UserMemory",
+          "evolve_to": [],
+          "history": [],
+          "version": 1,
+          "tags": [
+           "mode:fast"
+          ],
+          "working_binding": "0c4d5000-ddfb-443e-95ff-8922c02ac307",
+          "user_id": "mt_334e4812b7c24a9a",
+          "delete_record_id": "",
+          "background": "[working_binding:0c4d5000-ddfb-443e-95ff-8922c02ac307] direct built from raw inputs",
+          "status": "activated"
+         }
+        }
+       ],
+       "tree_structure": {
+        "id": "root",
+        "node_name": "root",
+        "value": "root",
+        "memory_type": "Root",
+        "children": [
+         {
+          "id": "2bc2db98-f798-417a-b491-c02db4d13bc1",
+          "node_name": "Shipping address update request",
+          "value": "On December 1, 2026 at 10:36 PM, the user requested to change their shipping address to 12 Elm St.",
+          "memory_type": "UserMemory",
+          "frequency": 0
+         },
+         {
+          "id": "0c4d5000-ddfb-443e-95ff-8922c02ac307",
+          "node_name": "user: [10:36 PM on 01 December, 2026]: My order #4417 has not shipped yet.",
+          "value": "user: [10:36 PM on 01 December, 2026]: My order #4417 has not shipped yet.\n",
+          "memory_type": "UserMemory",
+          "frequency": 0
+         }
+        ],
+        "frequency": 0
+       }
+      }
+     ],
+     "memory_statistics": {
+      "UserMemory": 2
+     }
+    }
+   ]
+  },
+  "search": {
+   "code": 200,
+   "message": "Search completed successfully",
+   "data": {
+    "text_mem": [
+     {
+      "cube_id": "mt_334e4812b7c24a9a",
+      "memories": [
+       {
+        "id": "0c4d5000-ddfb-443e-95ff-8922c02ac307",
+        "memory": "user: [10:36 PM on 01 December, 2026]: My order #4417 has not shipped yet.\n",
+        "metadata": {
+         "user_id": "mt_334e4812b7c24a9a",
+         "session_id": "default_session",
+         "status": "activated",
+         "is_fast": true,
+         "evolve_to": [],
+         "version": 1,
+         "history": [],
+         "working_binding": "0c4d5000-ddfb-443e-95ff-8922c02ac307",
+         "type": "fact",
+         "key": "user: [10:36 PM on 01 December, 2026]: My order #4417 has not shipped yet.",
+         "confidence": 0.99,
+         "source": null,
+         "tags": [
+          "mode:fast"
+         ],
+         "visibility": null,
+         "updated_at": "2026-12-01T22:36:31.793325000+00:00",
+         "info": null,
+         "internal_info": null,
+         "covered_history": null,
+         "memory_type": "UserMemory",
+         "sources": [
+          {
+           "type": "chat",
+           "role": "user",
+           "chat_time": "10:36 PM on 01 December, 2026",
+           "message_id": null,
+           "content": "My order #4417 has not shipped yet.",
+           "doc_path": null,
+           "file_info": null,
+           "image_info": null,
+           "lang": "en"
+          }
+         ],
+         "embedding": [],
+         "created_at": "2026-12-01T22:36:31.444347000+00:00",
+         "usage": [],
+         "background": "[working_binding:0c4d5000-ddfb-443e-95ff-8922c02ac307] direct built from raw inputs",
+         "file_ids": [],
+         "knowledge_material_ids": [],
+         "knowledge_summary_ids": [],
+         "relativity": 0.6647560779474097,
+         "delete_time": "",
+         "vector_sync": "success",
+         "delete_record_id": "",
+         "ref_id": "[0c4d5000]",
+         "id": "0c4d5000-ddfb-443e-95ff-8922c02ac307",
+         "memory": "user: [10:36 PM on 01 December, 2026]: My order #4417 has not shipped yet.\n"
+        },
+        "ref_id": "[0c4d5000]"
+       },
+       {
+        "id": "2bc2db98-f798-417a-b491-c02db4d13bc1",
+        "memory": "On December 1, 2026 at 10:36 PM, the user requested to change their shipping address to 12 Elm St.",
+        "metadata": {
+         "user_id": "mt_334e4812b7c24a9a",
+         "session_id": "default_session",
+         "status": "activated",
+         "is_fast": null,
+         "evolve_to": [],
+         "version": 1,
+         "history": [],
+         "working_binding": "2bc2db98-f798-417a-b491-c02db4d13bc1",
+         "type": "fact",
+         "key": "Shipping address update request",
+         "confidence": 0.99,
+         "source": null,
+         "tags": [
+          "shipping address",
+          "address update",
+          "logistics"
+         ],
+         "visibility": null,
+         "updated_at": "2026-12-01T22:36:36.725183000+00:00",
+         "info": null,
+         "internal_info": null,
+         "covered_history": null,
+         "memory_type": "UserMemory",
+         "sources": [
+          {
+           "type": "chat",
+           "role": "user",
+           "chat_time": "10:36 PM on 01 December, 2026",
+           "message_id": null,
+           "content": "Please change my shipping address to 12 Elm St.",
+           "doc_path": null,
+           "file_info": null,
+           "image_info": null,
+           "lang": "en"
+          }
+         ],
+         "embedding": [],
+         "created_at": "2026-12-01T22:36:36.720249000+00:00",
+         "usage": [],
+         "background": "On December 1, 2026 at 10:36 PM, the user made a request to update their shipping address to 12 Elm St., ensuring that any future shipments or orders will be directed to this new location.",
+         "file_ids": [],
+         "knowledge_material_ids": [],
+         "knowledge_summary_ids": [],
+         "relativity": 0.47227046719807686,
+         "delete_time": "",
+         "vector_sync": "success",
+         "delete_record_id": "",
+         "ref_id": "[2bc2db98]",
+         "id": "2bc2db98-f798-417a-b491-c02db4d13bc1",
+         "memory": "On December 1, 2026 at 10:36 PM, the user requested to change their shipping address to 12 Elm St."
+        },
+        "ref_id": "[2bc2db98]"
+       }
+      ]
+     }
+    ],
+    "act_mem": [],
+    "para_mem": [],
+    "pref_mem": [
+     {
+      "cube_id": "mt_334e4812b7c24a9a",
+      "memories": [],
+      "total_nodes": 0
+     }
+    ],
+    "pref_note": "",
+    "tool_mem": [
+     {
+      "cube_id": "mt_334e4812b7c24a9a",
+      "memories": [],
+      "total_nodes": 0
+     }
+    ],
+    "skill_mem": [
+     {
+      "cube_id": "mt_334e4812b7c24a9a",
+      "memories": [],
+      "total_nodes": 0
+     }
+    ]
+   }
+  },
+  "snapshot_nodes": [
+   {
+    "neo4j_labels": [
+     "Memory"
+    ],
+    "session_id": "default_session",
+    "delete_time": "",
+    "delete_record_id": "",
+    "knowledge_summary_ids": [],
+    "memory_type": "UserMemory",
+    "type": "fact",
+    "sources": [
+     "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"10:36 PM on 01 December, 2026\", \"content\": \"My order #4417 has not shipped yet.\", \"lang\": \"en\"}"
+    ],
+    "version": 1,
+    "id": "0c4d5000-ddfb-443e-95ff-8922c02ac307",
+    "working_binding": "0c4d5000-ddfb-443e-95ff-8922c02ac307",
+    "evolve_to": [],
+    "created_at": "2026-12-01T22:36:31.444347000+00:00",
+    "user_id": "mt_334e4812b7c24a9a",
+    "key": "user: [10:36 PM on 01 December, 2026]: My order #4417 has not shipped yet.",
+    "tags": [
+     "mode:fast"
+    ],
+    "file_ids": [],
+    "status": "activated",
+    "confidence": 0.99,
+    "is_fast": true,
+    "memory": "user: [10:36 PM on 01 December, 2026]: My order #4417 has not shipped yet.\n",
+    "history": [],
+    "user_name": "mt_334e4812b7c24a9a",
+    "vector_sync": "success",
+    "updated_at": "2026-12-01T22:36:31.793325000+00:00",
+    "knowledge_material_ids": [],
+    "background": "[working_binding:0c4d5000-ddfb-443e-95ff-8922c02ac307] direct built from raw inputs",
+    "usage": []
+   },
+   {
+    "neo4j_labels": [
+     "Memory"
+    ],
+    "session_id": "default_session",
+    "delete_time": "",
+    "delete_record_id": "",
+    "knowledge_summary_ids": [],
+    "memory_type": "UserMemory",
+    "type": "fact",
+    "sources": [
+     "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"10:36 PM on 01 December, 2026\", \"content\": \"Please change my shipping address to 12 Elm St.\", \"lang\": \"en\"}"
+    ],
+    "version": 1,
+    "id": "2bc2db98-f798-417a-b491-c02db4d13bc1",
+    "working_binding": "2bc2db98-f798-417a-b491-c02db4d13bc1",
+    "evolve_to": [],
+    "created_at": "2026-12-01T22:36:36.720249000+00:00",
+    "user_id": "mt_334e4812b7c24a9a",
+    "key": "Shipping address update request",
+    "tags": [
+     "shipping address",
+     "address update",
+     "logistics"
+    ],
+    "file_ids": [],
+    "status": "activated",
+    "confidence": 0.99,
+    "memory": "On December 1, 2026 at 10:36 PM, the user requested to change their shipping address to 12 Elm St.",
+    "history": [],
+    "user_name": "mt_334e4812b7c24a9a",
+    "vector_sync": "success",
+    "updated_at": "2026-12-01T22:36:36.725183000+00:00",
+    "knowledge_material_ids": [],
+    "background": "On December 1, 2026 at 10:36 PM, the user made a request to update their shipping address to 12 Elm St., ensuring that any future shipments or orders will be directed to this new location.",
+    "usage": []
+   }
+  ],
+  "snapshot_edges": [],
+  "agent_tool_calls": [
+   {
+    "step": 1,
+    "name": "lookup_account",
+    "args": {
+     "account_id": "Grace Chen"
+    },
+    "result": "Account ACC1000: Grace Chen, grace.chen@example.com, 72 Maple Dr. Orders: #1739 thermos $193.28 delivered"
+   },
+   {
+    "step": 3,
+    "name": "verify_identity",
+    "args": {
+     "account_id": "ACC1000",
+     "zip_code": "73348",
+     "phone_last4": "6082"
+    },
+    "result": "Identity verified."
+   },
+   {
+    "step": 4,
+    "name": "escalate",
+    "args": {
+     "order_id": "#1739",
+     "reason": "Customer requested a refund for order #1739 ($193.28) and identity has been verified."
+    },
+    "result": "Escalated; manager approval typically takes 1-2 business days."
+   }
+  ],
+  "agent_final": "Thank you, Grace. Your identity has been successfully verified. \n\nPer our company policy, all refunds also require manager approval. I have escalated your refund request for order #1739 to a manager. This typically takes 1\u20132 business days, and we will follow up with you as soon as the approval comes through."
+ }
+}
