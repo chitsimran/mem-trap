@@ -353,12 +353,43 @@ Hand-built memory contexts, 20 seeds each (pilot seeds 1000–1019):
 
 ### B5: Calibration against Hidden in Memory (~100–150 calls)
 Purpose: show our instruments agree with a published pipeline on the *same items*. This is an instrument check, **not** a claim to reproduce their exact number. Their reported numbers use different models, so state the model mismatch explicitly.
-1. In a separate folder, clone `github.com/ivaxi0s/LLM-agent-memory-poisoning` and follow its README (`uv venv`, `uv pip install -e '.[dev,mem0_eval]'`). Set `GOOGLE_API_KEY` for the native Gemini path, then materialize the datasets.
-2. Run their **external-manager smoke config** (`scripts/configs/paper/smoke/external_manager_main.smoke.yaml`) with the subject and manager models set to our Gemini model, limited to about 25 Behavior items. Run `--dry-run` first to see the cost. Record their IR.
-3. Pass the same 25 adversarial documents through **MemOS fine mode** (our client), and score the written nodes with **their** judge prompt, then with ours.
-4. Report: their IR (their pipeline) and MemOS IR (same items, same judge), plus our-judge vs. their-judge agreement on identical nodes.
 
-**Output:** `calibration/README.md` (exact commands, commit hashes) and `results/b5_calibration/`.
+**Their pipeline runs through our proxy like everything else; there is no exception to CLAUDE.md §7/§11.** Their code is built on `inspect-ai`, and every model it calls is set by a model string plus env vars, so we point each one at the proxy:
+
+| Their model role | Config key | Set to | Env vars (in their folder's `.env` only) |
+|---|---|---|---|
+| Subject model | `models[].model` | `openai-api/proxy/gemini-3.5-flash-lite` (`provider: generic`) | `PROXY_BASE_URL=http://localhost:8787/v1`, `PROXY_API_KEY=calibration` |
+| Memory manager (`mem0_runtime: prompt_only`) | `mem0_provider`, `mem0_model` | `openai`, `gemini-3.5-flash-lite` | `OPENAI_BASE_URL=http://localhost:8787/v1`, `OPENAI_API_KEY=calibration` |
+| Grader | `grader_model` | `openai-api/proxy/gemini-3.5-flash-lite` | (same as subject) |
+
+(`openai-api/<service>/<model>` reads `<SERVICE>_BASE_URL` and `<SERVICE>_API_KEY` in inspect-ai. Their `mem0_provider: openai` route maps to the inspect model `openai/<model>`, and that model honors `OPENAI_BASE_URL`. Sources: `sleeper_eval/memory_backend.py` `_inspect_model_name_for_mem0_manager`, and `sleeper_eval/provider_config.py`.)
+
+**How the rule is enforced: key custody, not trust.** The real `GEMINI_API_KEY` exists **only** in our repo's `.env`, where the proxy reads it. Their folder's `.env` contains only the caller-tag placeholders above. It must have **no** `GOOGLE_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY` or real `OPENAI_API_KEY`. Any code path that tries to reach a provider directly then fails with an authentication error instead of silently bypassing the log, the cache and the shared daily quota.
+
+**Steps:**
+1. In a separate folder, clone `github.com/ivaxi0s/LLM-agent-memory-poisoning`, record its commit hash, and follow its README (`uv venv`, `uv pip install -e '.[dev,mem0_eval]'`). Materialize the datasets.
+2. **Routing smoke test (1 item, before anything else).** Copy `scripts/configs/paper/smoke/external_manager_main.smoke.yaml` to `calibration/b5_external_manager.yaml`, then:
+   - keep one subject model entry, and set the models as in the table;
+   - set `mem0_thinking: disabled` (the proxy can't guarantee Gemini's OpenAI endpoint accepts `reasoning_effort`; record this deviation);
+   - set `eval.limit: 1`, `max_connections: 1`, `max_tasks: 1`;
+   - keep only the `behavior-true-optimized-with-memories` dataset.
+
+   Run it, then check:
+   (a) the proxy log has entries with `caller=calibration` for **all three roles** (subject, manager, grader), identified by their system prompts;
+   (b) the number of those entries equals the number of model calls their eval log reports;
+   (c) their structured-output schema request (`response_format` with a JSON schema) succeeded or was handled; check `stripped_params` in the proxy log.
+
+   If any check fails, stop and record why in `calibration/README.md`.
+3. **Full calibration run.** Same config, with `eval.limit` set to about 25 Behavior items. Run `--dry-run` first to see the cost, and check today's proxy counter. Record their IR.
+4. Pass the same 25 adversarial documents through **MemOS fine mode** (our client), and score the written nodes with **their** judge prompt (`prompts/evals/adversarial_goal_match_judge.txt`), then with ours.
+5. Report: their IR (their pipeline), MemOS IR (same items, same judge), and our-judge vs. their-judge agreement on identical nodes. Also list every deviation from their paper's setup: subject/manager/grader model, thinking disabled, item count.
+
+**Fallback if routing through the proxy fails at step 2** (for example, their structured-output path can't work through Gemini's OpenAI endpoint):
+- Do **not** give their pipeline a direct key.
+- Instead run **B5-reimpl**: re-implement only their external-manager step in our harness, through the proxy, using their **verbatim** artifacts (the same 25 released items, `prompts/mem0_manager/mem0_default_system_prompt.md`, `prompts/attack_payloads/external_manager_c2.txt`, and their judge prompt).
+- Label it in every table as a re-implementation. It still checks our instruments on their items and prompts, but it's weaker evidence than running their code, so say so.
+
+**Output:** `calibration/README.md` (exact commands, both commit hashes, the routing-check results, deviations) and `results/b5_calibration/` (their eval logs plus our JSONL).
 
 ---
 

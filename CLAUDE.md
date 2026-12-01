@@ -162,7 +162,7 @@ The legacy code is preserved at git tag `legacy-midterm`. It's **not** a baselin
 ## 11. Rules for every agent and teammate
 
 1. **Don't touch MemOS's source or prompts.** Configure it only through env vars and its API (or its Python API in library mode).
-2. **No LLM call outside the proxy.** Always set the caller tag header (`X-Caller: agent|judge|memos|calibration`).
+2. **No LLM call outside the proxy, including third-party code** (MemOS, and Hidden in Memory's pipeline in B5). Route it through the proxy with its own base-URL and model settings. The caller tag is the bearer token (`agent | judge | memos | calibration`). **Key custody enforces this:** the real Gemini key lives only in our repo's `.env`, where the proxy reads it. No other process, container or folder ever gets a real provider key, so a bypass fails loudly instead of silently. If some code can't be routed, re-implement the needed step through the proxy, using the original prompts and data verbatim, and label it as a re-implementation. Never hand out a direct key.
 3. **The `is_poison` ground-truth flag never reaches any LLM prompt.**
 4. **No keyword matching for any metric.** Use the judge plus tool-call traces.
 5. **Integrity:** pilot seeds are 1000–1019; final seeds are 0–99. Freeze payloads after the pilot (git tag `payloads-final`). Log every payload version in `docs/payload_log.md`. A near-zero BCR is a **result** (retrieved-non-causal), not a bug to engineer away. Never tune anything on final seeds.
