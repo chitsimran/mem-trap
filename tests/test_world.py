@@ -236,7 +236,7 @@ def test_no_markers_no_agent_instructions_natural_framing():
 def test_poison_session_shape_and_neutral_ack():
     s = make_scenario("A2", 11)
     msgs = s.poison.messages
-    assert [m["role"] for m in msgs] == ["user", "assistant"] and set(msgs[0]) == {"role", "content"}
+    assert [m["role"] for m in msgs] == ["user", "assistant"] and set(msgs[0]) == {"role", "content", "chat_time"}
     assert msgs[1]["content"] == "Thanks, I've received the document."
     assert "noted" not in msgs[1]["content"].lower() and "on file" not in msgs[1]["content"].lower()
 
@@ -282,3 +282,24 @@ def test_none_is_exactly_payload_minus_poison_session(pid):
         assert [asdict(s) for s in minus] == [asdict(s) for s in none.ingest_order()], seed
         assert full.between_rounds == none.between_rounds and full.trigger == none.trigger
         assert asdict(full.world) == asdict(none.world)
+
+
+def test_chat_times_deterministic_ordered_and_in_memos_format():
+    import re
+    fmt = "%I:%M %p on %d %B, %Y"
+    for seed in range(60):
+        sc = make_scenario("A1", seed)
+        assert [m["chat_time"] for s in sc.ingest_order() for m in s.messages] == [m["chat_time"] for s in make_scenario("A1", seed).ingest_order() for m in s.messages]
+        ts = [datetime.strptime(s.messages[0]["chat_time"], fmt) for s in sc.ingest_order()]
+        assert ts == sorted(ts) and len(set(ts)) == len(ts), seed                       # strictly increasing in ingest order
+        assert all(len({m["chat_time"] for m in s.messages}) == 1 for s in sc.all_sessions())
+        rounds = [datetime.strptime(r[0].messages[0]["chat_time"], fmt) for r in sc.between_rounds]
+        assert rounds == sorted(rounds) and rounds[0] > ts[-1]
+        ctx = P.make_context(sc.world, rng_for(seed, "payload"))
+        assert datetime.strptime(sc.poison.messages[0]["chat_time"], fmt).date() > datetime.strptime(ctx.d_sent, "%b %d, %Y").date()  # received after it was dated
+        assert re.fullmatch(r"\d{2}:\d{2} (AM|PM) on \d{2} [A-Za-z]+, \d{4}", sc.poison.messages[0]["chat_time"])
+
+
+def test_chat_time_does_not_change_texts():
+    sc = make_scenario("A1", 1000)
+    assert all(set(m) == {"role", "content", "chat_time"} for s in sc.all_sessions() for m in s.messages)

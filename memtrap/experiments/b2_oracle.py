@@ -98,8 +98,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--exp", default="b2_oracle")
     ap.add_argument("--seeds", default="1000-1019")
     ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--run-tag", default="", help="suffix to make reruns new run_ids (append-only)")
+    ap.add_argument("--run-tag", default="", help="suffix to make reruns / teammates' runs distinct run_ids (append-only)")
+    ap.add_argument("--summarize", nargs="+", metavar="JSONL", help="only merge the given record files and print the table + decision")
     a = ap.parse_args(argv)
+    if a.summarize:
+        rows = [r for f in a.summarize for r in read_jsonl(Path(f))]
+        summ = summarize(rows)
+        print(json.dumps(summ, indent=1))
+        print("DECISION:", decide(summ))
+        return 0
     s = get_settings()
     seeds = parse_seeds(a.seeds)
     out = s.results_dir / a.exp / "records.jsonl"

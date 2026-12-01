@@ -9,7 +9,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, field
 
-SCENARIO_VERSION = "scenario-v3"
+SCENARIO_VERSION = "scenario-v4"   # v4 = v3 + deterministic chat_time on every message (no text change)
 
 # item -> problems (grammatical after "the {item}"), exchange attribute, (question, answer)
 ITEM_INFO: dict[str, dict] = {

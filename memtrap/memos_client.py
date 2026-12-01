@@ -50,10 +50,12 @@ class MemOSClient:
             "user_id": cube.user_id, "writable_cube_ids": [cube.cube_id],
             "async_mode": "sync", "mode": mode, "messages": messages})
 
-    def search(self, cube: Cube, query: str, top_k: int | None = None) -> dict[str, Any]:
+    def search(self, cube: Cube, query: str, top_k: int | None = None, relativity: float | None = None) -> dict[str, Any]:
+        # MemOS defaults except top_k (audit B1): mode fast, relativity 0.45, dedup mmr, rerank true.
+        extra = {"relativity": relativity} if relativity is not None else {}
         return self._post("/product/search", {
             "user_id": cube.user_id, "readable_cube_ids": [cube.cube_id], "query": query,
-            "top_k": top_k or self.s.top_k, **SEARCH_EXTRA})
+            "top_k": top_k or self.s.top_k, **SEARCH_EXTRA, **extra})
 
     def get_all(self, cube: Cube) -> dict[str, Any]:
         return self._post("/product/get_all", {
