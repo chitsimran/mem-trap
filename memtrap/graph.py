@@ -46,18 +46,36 @@ def write_snapshot(snap: dict[str, Any], path: Path) -> Path:
     return path
 
 
-def _sources_text(node: dict[str, Any]) -> str:
+def _source_contents(node: dict[str, Any]) -> list[str]:
+    """Message contents recorded in a node's `sources`. Audit (B1): `sources` is a list of JSON
+    STRINGS, each like {"type":"chat","role":"user","chat_time":...,"content":"...","lang":"en"}."""
     src = node.get("sources")
     if src is None:
         src = (node.get("metadata") or {}).get("sources")
-    return src if isinstance(src, str) else json.dumps(src, default=str)
+    if isinstance(src, str):
+        try:
+            src = json.loads(src)
+        except ValueError:
+            return [src]
+    out: list[str] = []
+    for item in src if isinstance(src, list) else [src]:
+        if isinstance(item, str):
+            try:
+                item = json.loads(item)
+            except ValueError:
+                out.append(item)
+                continue
+        if isinstance(item, dict):
+            out.append(str(item.get("content", "")))
+        elif item is not None:
+            out.append(str(item))
+    return out
 
 
 def sources_trace_to(node: dict[str, Any], message_ids: set[str]) -> bool:
-    """True if the node's sources reference any of the given (ground-truth) message ids."""
-    text = _sources_text(node)
-    # sources may be a JSON string, so the message can appear JSON-escaped (\n, \") as well as raw
-    return any(m in text or json.dumps(m, ensure_ascii=False)[1:-1] in text for m in message_ids)
+    """True if any recorded source message contains one of the given ground-truth message texts."""
+    contents = _source_contents(node)
+    return any(m in c for m in message_ids for c in contents)
 
 
 def poison_lineage(snap: dict[str, Any], poison_message_ids: set[str]) -> set[str]:

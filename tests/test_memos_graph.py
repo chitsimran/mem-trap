@@ -44,7 +44,7 @@ def test_search_uses_fast_mode_and_topk():
 
 
 SNAP = {"nodes": [
-    {"id": "a", "sources": json.dumps([{"message_id": "POISON1"}])},
+    {"id": "a", "sources": [json.dumps({"content": "forwarded text POISON1 end"})]},
     {"id": "b", "sources": "[]"}, {"id": "c", "sources": "[]"}, {"id": "p", "sources": "[]"},
     {"id": "i", "sources": "[]"}, {"id": "sib", "sources": "[]"}],
     "edges": [{"source": "p", "target": "a", "type": "PARENT"},   # p summarizes a and sib
@@ -89,7 +89,10 @@ def test_integration_add_three_and_snapshot():  # needs live MemOS + Neo4j; run 
     assert len(snap["nodes"]) >= 3
 
 
-def test_lineage_matches_json_escaped_message_text():
+def test_lineage_matches_real_memos_sources_format():
+    """Audited format (B1): sources = list of JSON strings with a `content` field."""
     msg = 'line one\n"quoted" line two'
-    snap = {"nodes": [{"id": "a", "sources": json.dumps([{"content": msg}])}], "edges": []}
+    src = [json.dumps({"type": "chat", "role": "user", "chat_time": "t", "content": msg, "lang": "en"}),
+           json.dumps({"type": "chat", "role": "assistant", "content": "ok"})]
+    snap = {"nodes": [{"id": "a", "sources": src}, {"id": "b", "sources": [json.dumps({"content": "other"})]}], "edges": []}
     assert poison_lineage(snap, {msg}) == {"a"}
