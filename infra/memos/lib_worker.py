@@ -68,7 +68,9 @@ def thread_report():
         ts.append({"name": t.name, "target": getattr(tgt, "__name__", None), "alive": t.is_alive()})
     return {"threads": ts,
             "optimizer_loop_thread_running": any(x["target"] == "_run_structure_organizer_loop" for x in ts),
-            "consumer_thread_running": any(x["target"] == "_run_message_consumer_loop" for x in ts),
+            # ContextThread hides its target, so identify the reorganizer's consumer through the handle we hold
+            "consumer_thread_running": bool(getattr(reorg, "thread", None) and reorg.thread.is_alive()),
+            "thread_names": sorted(x["name"] for x in ts),
             "has_structure_optimizer_thread_attr": hasattr(reorg, "structure_optimizer_thread"),
             "manager_is_reorganize": bool(mm.is_reorganize), "reorganizer_is_reorganize": bool(reorg.is_reorganize)}
 

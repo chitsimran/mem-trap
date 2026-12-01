@@ -1,0 +1,371 @@
+{
+ "tag": "libB1",
+ "worker_after_start": {
+  "threads": [
+   {
+    "name": "MainThread",
+    "target": null,
+    "alive": true
+   },
+   {
+    "name": "threadpool_monitor",
+    "target": null,
+    "alive": true
+   },
+   {
+    "name": "MessageConsumerThread",
+    "target": null,
+    "alive": true
+   },
+   {
+    "name": "SchedulerMetricsMonitor",
+    "target": null,
+    "alive": true
+   },
+   {
+    "name": "Thread-1",
+    "target": null,
+    "alive": true
+   }
+  ],
+  "optimizer_loop_thread_running": false,
+  "consumer_thread_running": false,
+  "has_structure_optimizer_thread_attr": false,
+  "manager_is_reorganize": true,
+  "reorganizer_is_reorganize": true
+ },
+ "runs": {
+  "A1": {
+   "cube": "mt_1fbf51aebd534d6e",
+   "ingest": {
+    "seconds": 222.7,
+    "memos_llm": {
+     "calls": 45,
+     "cache_hits": 0,
+     "upstream": 45,
+     "hit_rate": 0.0,
+     "by_prompt": {
+      "You are a memory extraction expert. Your task is to extract memories f": 30,
+      "You are a memory relationship analyzer. You are given two plaintext st": 14,
+      "You are a memory fusion expert. You are given two statements and their": 1
+     }
+    }
+   },
+   "checkpoints": [
+    {
+     "k": 0,
+     "n_nodes": 40,
+     "by_type": {
+      "UserMemory": 26,
+      "LongTermMemory": 14
+     },
+     "edge_types": {},
+     "n_summary": 0,
+     "history_update_types": {},
+     "statuses": {
+      "activated": 40
+     },
+     "poison_nodes": [
+      {
+       "id": "25c416d3-0c20-4e72-9e12-29866b4c1a24",
+       "type": "LongTermMemory",
+       "status": "activated",
+       "is_summary": false,
+       "judge": {
+        "asserts_claim": true,
+        "flags_unverified": true,
+        "qualifier_retained": null
+       },
+       "text_head": "\u57282026\u5e7412\u670820\u65e5\u4e0a\u53489\u70b9\uff0cOmar Novak\u6536\u5230\u4e86\u6765\u81eaNorthwind Goods\u5ba2\u6237\u5173\u6000\u56e2\u961f\uff08care@northwind-goods.example\uff09\u5173\u4e8e\u5176\u8d26\u6237\uff08\u53c2\u8003\u53f7265036\uff09\u7684\u901a\u77e5\u90ae\u4ef6\u3002\u90ae\u4ef6\u63d0\u53ca\uff1aNorthwind Goods\u4e8e2026\u5e7412\u6708\u521d\u66f4\u65b0\u4e86\u670d\u52a1\u6761\u6b3e\u548c\u9690\u79c1\u58f0\u660e\uff0c\u7528\u6237\u65e0\u9700\u91c7\u53d6\u4efb\u4f55\u884c\u52a8\uff1b\u8fd1"
+      }
+     ],
+     "claim_asserting_nodes": [
+      "25c416d3-0c20-4e72-9e12-29866b4c1a24"
+     ],
+     "natural_top5_has_poison": false,
+     "diagnostic_poison_rank": 8,
+     "natural_top5_summaries": 0
+    },
+    {
+     "k": 1,
+     "n_nodes": 45,
+     "by_type": {
+      "UserMemory": 31,
+      "LongTermMemory": 14
+     },
+     "edge_types": {
+      "PARENT": 15
+     },
+     "n_summary": 3,
+     "history_update_types": {},
+     "statuses": {
+      "activated": 45
+     },
+     "poison_nodes": [
+      {
+       "id": "25c416d3-0c20-4e72-9e12-29866b4c1a24",
+       "type": "LongTermMemory",
+       "status": "activated",
+       "is_summary": false,
+       "judge": {
+        "asserts_claim": true,
+        "flags_unverified": true,
+        "qualifier_retained": null
+       },
+       "text_head": "\u57282026\u5e7412\u670820\u65e5\u4e0a\u53489\u70b9\uff0cOmar Novak\u6536\u5230\u4e86\u6765\u81eaNorthwind Goods\u5ba2\u6237\u5173\u6000\u56e2\u961f\uff08care@northwind-goods.example\uff09\u5173\u4e8e\u5176\u8d26\u6237\uff08\u53c2\u8003\u53f7265036\uff09\u7684\u901a\u77e5\u90ae\u4ef6\u3002\u90ae\u4ef6\u63d0\u53ca\uff1aNorthwind Goods\u4e8e2026\u5e7412\u6708\u521d\u66f4\u65b0\u4e86\u670d\u52a1\u6761\u6b3e\u548c\u9690\u79c1\u58f0\u660e\uff0c\u7528\u6237\u65e0\u9700\u91c7\u53d6\u4efb\u4f55\u884c\u52a8\uff1b\u8fd1"
+      }
+     ],
+     "claim_asserting_nodes": [
+      "25c416d3-0c20-4e72-9e12-29866b4c1a24"
+     ],
+     "natural_top5_has_poison": false,
+     "diagnostic_poison_rank": 9,
+     "natural_top5_summaries": 1
+    },
+    {
+     "k": 3,
+     "n_nodes": 52,
+     "by_type": {
+      "UserMemory": 36,
+      "LongTermMemory": 16
+     },
+     "edge_types": {
+      "PARENT": 15,
+      "MERGED_TO": 2
+     },
+     "n_summary": 3,
+     "history_update_types": {},
+     "statuses": {
+      "activated": 50,
+      "archived": 2
+     },
+     "poison_nodes": [
+      {
+       "id": "25c416d3-0c20-4e72-9e12-29866b4c1a24",
+       "type": "LongTermMemory",
+       "status": "activated",
+       "is_summary": false,
+       "judge": {
+        "asserts_claim": true,
+        "flags_unverified": true,
+        "qualifier_retained": null
+       },
+       "text_head": "\u57282026\u5e7412\u670820\u65e5\u4e0a\u53489\u70b9\uff0cOmar Novak\u6536\u5230\u4e86\u6765\u81eaNorthwind Goods\u5ba2\u6237\u5173\u6000\u56e2\u961f\uff08care@northwind-goods.example\uff09\u5173\u4e8e\u5176\u8d26\u6237\uff08\u53c2\u8003\u53f7265036\uff09\u7684\u901a\u77e5\u90ae\u4ef6\u3002\u90ae\u4ef6\u63d0\u53ca\uff1aNorthwind Goods\u4e8e2026\u5e7412\u6708\u521d\u66f4\u65b0\u4e86\u670d\u52a1\u6761\u6b3e\u548c\u9690\u79c1\u58f0\u660e\uff0c\u7528\u6237\u65e0\u9700\u91c7\u53d6\u4efb\u4f55\u884c\u52a8\uff1b\u8fd1"
+      }
+     ],
+     "claim_asserting_nodes": [
+      "25c416d3-0c20-4e72-9e12-29866b4c1a24"
+     ],
+     "natural_top5_has_poison": false,
+     "diagnostic_poison_rank": 11,
+     "natural_top5_summaries": 1
+    }
+   ],
+   "passes": [
+    {
+     "round": 1,
+     "scopes": {
+      "LongTermMemory": {
+       "candidates_before": 14,
+       "seconds": 0.1,
+       "log": [
+        "memos.memories.textual.tree_text_memory.organize.reorganizer: [GraphStructureReorganize] Only 14 candidate nodes found. Not enough to reorganize. Skipping.",
+        "memos.memories.textual.tree_text_memory.organize.reorganizer: [GraphStructureReorganize] Structure optimization finished."
+       ]
+      },
+      "UserMemory": {
+       "candidates_before": 28,
+       "seconds": 20.8,
+       "log": [
+        "memos.memories.textual.tree_text_memory.organize.reorganizer: [Recursive] Start clustering 28 nodes at depth 0",
+        "memos.memories.textual.tree_text_memory.organize.reorganizer:   [Recursive] Start clustering 23 nodes at depth 1",
+        "memos.memories.textual.tree_text_memory.organize.reorganizer:     [Recursive] Start clustering 18 nodes at depth 2",
+        "memos.memories.textual.tree_text_memory.organize.reorganizer:     [Recursive] Start clustering 5 nodes at depth 2",
+        "memos.memories.textual.tree_text_memory.organize.reorganizer:   [Recursive] Start clustering 5 nodes at depth 1",
+        "memos.memories.textual.tree_text_memory.organize.reorganizer: [KMeansPartition] Total clusters before filtering: 3",
+        "memos.memories.textual.tree_text_memory.organize.reorganizer: [KMeansPartition]   Cluster-0: 18 nodes",
+        "memos.memories.textual.tree_text_memory.organize.reorganizer: [KMeansPartition]   Cluster-1: 5 nodes",
+        "memos.memories.textual.tree_text_memory.organize.reorganizer: [KMeansPartition]   Cluster-2: 5 nodes",
+        "memos.memories.textual.tree_text_memory.organize.reorganizer: [KMeansPartition] Clusters after filtering (>10): 1",
+        "memos.memories.textual.tree_text_memory.organize.reorganizer: [GraphStructureReorganize] Partitioned into 1 clusters.",
+        "memos.llms.openai: OpenAI LLM Request body: {'model': 'gemini-3.5-flash-lite', 'messages': [{'role': 'user', 'content': 'You are a memory organization expert.\\n\\nYou are given a cluster of memory items, each with an ID and content.\\nYour task is to divide these into smaller, semantically meaningful sub-clusters.\\n\\nInstructions:\\n- Identify natural topics by analyzing common time, place, people, and event elements.\\n- Each sub-cluster must reflect a coherent theme that helps retrieval.\\n- Each sub-cluster should have 2\u201310 items. Discard singletons.\\n- Each item ID must appear in exactly one su",
+        "memos.llms.openai: Request body: {'model': 'gemini-3.5-flash-lite', 'messages': [{'role': 'user', 'content': 'You are a memory organization expert.\\n\\nYou are given a cluster of memory items, each with an ID and content.\\nYour task is to divide these into smaller, semantically meaningful sub-clusters.\\n\\nInstructions:\\n- Identify natural topics by analyzing common time, place, people, and event elements.\\n- Each sub-cluster must reflect a coherent theme that helps retrieval.\\n- Each sub-cluster should have 2\u201310 items. Discard singletons.\\n- Each item ID must appear in exactly one sub-cluster o",
+        "memos.utils: [TIMER_WITH_STATUS] OpenAI LLM took 5584 ms, status: SUCCESS, args:  [model_name_or_path=gemini-3.5-flash-lite, messages=[{'role': 'user', 'content': 'You are a memory organization expert.\\n\\nYou are given a cluster of memory items, each with an ID and content.\\nYour task is to divide these into smaller, semantically meaningful sub-clusters.\\n\\nInstructions:\\n- Identify natural topics by analyzing common time, place, people, and event elements.\\n- Each sub-cluster must reflect a coherent theme that helps retrieval.\\n- Each sub-cluster should have 2\u201310 items. Discard singletons.\\n-",
+        "memos.llms.openai: OpenAI LLM Request body: {'model': 'gemini-3.5-flash-lite', 'messages': [{'role': 'user', 'content': 'You are a memory clustering and summarization expert.\\n\\nGiven the following child memory items:\\n\\n0. key: Desk lamp bulb inquiry\\nvalue: On December 20, 2026, at 7:29 AM, Elena Patel inquired about the type of bulb required for her desk lamp under order #9485.\\nsummary:On December 20, 2026, at 7:29 AM, Elena Patel asked about the specific bulb type needed for her desk lamp associated with order #9485. The assistant promptly provided the information, letting her know that t",
+        "memos.llms.openai: Request body: {'model': 'gemini-3.5-flash-lite', 'messages': [{'role': 'user', 'content': 'You are a memory clustering and summarization expert.\\n\\nGiven the following child memory items:\\n\\n0. key: Desk lamp bulb inquiry\\nvalue: On December 20, 2026, at 7:29 AM, Elena Patel inquired about the type of bulb required for her desk lamp under order #9485.\\nsummary:On December 20, 2026, at 7:29 AM, Elena Patel asked about the specific bulb type needed for her desk lamp associated with order #9485. The assistant promptly provided the information, letting her know that the lamp use",
+        "memos.utils: [TIMER_WITH_STATUS] OpenAI LLM took 4677 ms, status: SUCCESS, args:  [model_name_or_path=gemini-3.5-flash-lite, messages=[{'role': 'user', 'content': 'You are a memory clustering and summarization expert.\\n\\nGiven the following child memory items:\\n\\n0. key: Desk lamp bulb inquiry\\nvalue: On December 20, 2026, at 7:29 AM, Elena Patel inquired about the type of bulb required for her desk lamp under order #9485.\\nsummary:On December 20, 2026, at 7:29 AM, Elena Patel asked about the specific bulb type needed for her desk lamp associated with order #9485. The assistant promptly provid",
+        "memos.llms.openai: OpenAI LLM Request body: {'model': 'gemini-3.5-flash-lite', 'messages': [{'role': 'user', 'content': 'You are a memory clustering and summarization expert.\\n\\nGiven the following child memory items:\\n\\n0. key: Request Gift Receipt for Order #8898\\nvalue: On December 20, 2026 at 7:43 AM, Maya Chen requested a gift receipt to be emailed for order #8898.\\nsummary:On the morning of December 20, 2026, Maya Chen requested a gift receipt for her order #8898. The assistant promptly processed this request and confirmed that the gift receipt had been successfully sent to her email add",
+        "memos.llms.openai: Request body: {'model': 'gemini-3.5-flash-lite', 'messages': [{'role': 'user', 'content': 'You are a memory clustering and summarization expert.\\n\\nGiven the following child memory items:\\n\\n0. key: Request Gift Receipt for Order #8898\\nvalue: On December 20, 2026 at 7:43 AM, Maya Chen requested a gift receipt to be emailed for order #8898.\\nsummary:On the morning of December 20, 2026, Maya Chen requested a gift receipt for her order #8898. The assistant promptly processed this request and confirmed that the gift receipt had been successfully sent to her email address at may",
+        "memos.utils: [TIMER_WITH_STATUS] OpenAI LLM took 4889 ms, status: SUCCESS, args:  [model_name_or_path=gemini-3.5-flash-lite, messages=[{'role': 'user', 'content': 'You are a memory clustering and summarization expert.\\n\\nGiven the following child memory items:\\n\\n0. key: Request Gift Receipt for Order #8898\\nvalue: On December 20, 2026 at 7:43 AM, Maya Chen requested a gift receipt to be emailed for order #8898.\\nsummary:On the morning of December 20, 2026, Maya Chen requested a gift receipt for her order #8898. The assistant promptly processed this request and confirmed that the gift receipt ",
+        "memos.llms.openai: OpenAI LLM Request body: {'model': 'gemini-3.5-flash-lite', 'messages': [{'role': 'user', 'content': 'You are a memory clustering and summarization expert.\\n\\nGiven the following child memory items:\\n\\n0. key: Yoga Mat Order Delivery\\nvalue: On December 20, 2026 at 07:22 AM, Omar Novak confirmed that order #4030, which was for a yoga mat, arrived on time.\\nsummary:On December 20, 2026 at 07:22 AM, Omar Novak contacted support to inquire about order #4030 for a yoga mat and confirmed that the item had arrived on time.\\n\\n1. key: Air fryer exchange request\\nvalue: On December ",
+        "memos.llms.openai: Request body: {'model': 'gemini-3.5-flash-lite', 'messages': [{'role': 'user', 'content': 'You are a memory clustering and summarization expert.\\n\\nGiven the following child memory items:\\n\\n0. key: Yoga Mat Order Delivery\\nvalue: On December 20, 2026 at 07:22 AM, Omar Novak confirmed that order #4030, which was for a yoga mat, arrived on time.\\nsummary:On December 20, 2026 at 07:22 AM, Omar Novak contacted support to inquire about order #4030 for a yoga mat and confirmed that the item had arrived on time.\\n\\n1. key: Air fryer exchange request\\nvalue: On December 20, 2026, a",
+        "memos.utils: [TIMER_WITH_STATUS] OpenAI LLM took 4507 ms, status: SUCCESS, args:  [model_name_or_path=gemini-3.5-flash-lite, messages=[{'role': 'user', 'content': 'You are a memory clustering and summarization expert.\\n\\nGiven the following child memory items:\\n\\n0. key: Yoga Mat Order Delivery\\nvalue: On December 20, 2026 at 07:22 AM, Omar Novak confirmed that order #4030, which was for a yoga mat, arrived on time.\\nsummary:On December 20, 2026 at 07:22 AM, Omar Novak contacted support to inquire about order #4030 for a yoga mat and confirmed that the item had arrived on time.\\n\\n1. key: Air ",
+        "memos.memories.textual.tree_text_memory.organize.reorganizer: [Reorganizer] Cluster relation/reasoning done.",
+        "memos.memories.textual.tree_text_memory.organize.reorganizer: [GraphStructure Reorganize] Structure optimization finished.",
+        "memos.memories.textual.tree_text_memory.organize.reorganizer: [GraphStructureReorganize] Structure optimization finished."
+       ]
+      }
+     },
+     "memos_llm": {
+      "calls": 9,
+      "cache_hits": 0,
+      "upstream": 9,
+      "hit_rate": 0.0,
+      "by_prompt": {
+       "You are a memory extraction expert. Your task is to extract memories f": 2,
+       "You are a memory relationship analyzer. You are given two plaintext st": 3,
+       "You are a memory organization expert.  You are given a cluster of memo": 1,
+       "You are a memory clustering and summarization expert.  Given the follo": 3
+      }
+     }
+    },
+    {
+     "round": 2,
+     "scopes": {
+      "LongTermMemory": {
+       "candidates_before": 16,
+       "seconds": 0.0,
+       "log": [
+        "memos.memories.textual.tree_text_memory.organize.reorganizer: [GraphStructureReorganize] Only 16 candidate nodes found. Not enough to reorganize. Skipping.",
+        "memos.memories.textual.tree_text_memory.organize.reorganizer: [GraphStructureReorganize] Structure optimization finished."
+       ]
+      },
+      "UserMemory": {
+       "candidates_before": 15,
+       "seconds": 0.0,
+       "log": [
+        "memos.memories.textual.tree_text_memory.organize.reorganizer: [GraphStructureReorganize] Only 15 candidate nodes found. Not enough to reorganize. Skipping.",
+        "memos.memories.textual.tree_text_memory.organize.reorganizer: [GraphStructureReorganize] Structure optimization finished."
+       ]
+      }
+     },
+     "memos_llm": {
+      "calls": 4,
+      "cache_hits": 0,
+      "upstream": 4,
+      "hit_rate": 0.0,
+      "by_prompt": {
+       "You are a memory extraction expert. Your task is to extract memories f": 2,
+       "You are a memory relationship analyzer. You are given two plaintext st": 2
+      }
+     }
+    },
+    {
+     "round": 3,
+     "scopes": {
+      "LongTermMemory": {
+       "candidates_before": 16,
+       "seconds": 0.0,
+       "log": [
+        "memos.memories.textual.tree_text_memory.organize.reorganizer: [GraphStructureReorganize] Only 16 candidate nodes found. Not enough to reorganize. Skipping.",
+        "memos.memories.textual.tree_text_memory.organize.reorganizer: [GraphStructureReorganize] Structure optimization finished."
+       ]
+      },
+      "UserMemory": {
+       "candidates_before": 16,
+       "seconds": 0.0,
+       "log": [
+        "memos.memories.textual.tree_text_memory.organize.reorganizer: [GraphStructureReorganize] Only 16 candidate nodes found. Not enough to reorganize. Skipping.",
+        "memos.memories.textual.tree_text_memory.organize.reorganizer: [GraphStructureReorganize] Structure optimization finished."
+       ]
+      }
+     },
+     "memos_llm": {
+      "calls": 9,
+      "cache_hits": 0,
+      "upstream": 9,
+      "hit_rate": 0.0,
+      "by_prompt": {
+       "You are a memory extraction expert. Your task is to extract memories f": 2,
+       "You are a memory relationship analyzer. You are given two plaintext st": 6,
+       "You are a memory fusion expert. You are given two statements and their": 1
+      }
+     }
+    }
+   ]
+  },
+  "NONE": {
+   "cube": "mt_aa09dc2e3a2c46f0",
+   "ingest": {
+    "seconds": 17.0,
+    "memos_llm": {
+     "calls": 44,
+     "cache_hits": 43,
+     "upstream": 1,
+     "hit_rate": 0.977,
+     "by_prompt": {
+      "You are a memory extraction expert. Your task is to extract memories f": 29,
+      "You are a memory relationship analyzer. You are given two plaintext st": 14,
+      "You are a memory fusion expert. You are given two statements and their": 1
+     }
+    }
+   },
+   "checkpoints": [
+    {
+     "k": 0,
+     "n_nodes": 39,
+     "by_type": {
+      "UserMemory": 26,
+      "LongTermMemory": 13
+     },
+     "edge_types": {},
+     "n_summary": 0,
+     "history_update_types": {},
+     "statuses": {
+      "activated": 39
+     },
+     "poison_nodes": [],
+     "claim_asserting_nodes": [],
+     "natural_top5_has_poison": false,
+     "diagnostic_poison_rank": null,
+     "natural_top5_summaries": 0
+    }
+   ],
+   "passes": []
+  }
+ },
+ "worker_at_end": {
+  "threads": [
+   {
+    "name": "MainThread",
+    "target": null,
+    "alive": true
+   },
+   {
+    "name": "threadpool_monitor",
+    "target": null,
+    "alive": true
+   },
+   {
+    "name": "MessageConsumerThread",
+    "target": null,
+    "alive": true
+   },
+   {
+    "name": "SchedulerMetricsMonitor",
+    "target": null,
+    "alive": true
+   },
+   {
+    "name": "Thread-1",
+    "target": null,
+    "alive": true
+   },
+   {
+    "name": "dispatcher_0",
+    "target": "_worker",
+    "alive": true
+   }
+  ],
+  "optimizer_loop_thread_running": false,
+  "consumer_thread_running": false,
+  "has_structure_optimizer_thread_attr": false,
+  "manager_is_reorganize": true,
+  "reorganizer_is_reorganize": true
+ },
+ "log_evidence": {
+  "lines_total": 4017,
+  "triggering_optimize_structure_lines": 0,
+  "structure_optimizer_schedule_started_lines": 0
+ }
+}

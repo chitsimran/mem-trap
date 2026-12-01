@@ -14,15 +14,16 @@ RESULT = "@@RESULT@@ "
 
 
 class LibMemOS:
-    def __init__(self, condition: str, container: str = "memos-api-docker", startup_timeout: int = 300):
+    def __init__(self, condition: str, container: str = "memos-api-docker", startup_timeout: int = 300, env: dict[str, str] | None = None):
         assert condition in ("ON", "OFF")
         self.condition, self.container = condition, container
         self.proc: subprocess.Popen | None = None
         self.startup_timeout = startup_timeout
         self.extra_log: list[str] = []
+        self.env = env or {}          # per-worker env overrides, e.g. MEMRADER_MODEL for the drift comparison
 
     def start(self) -> dict[str, Any]:
-        self.proc = subprocess.Popen(["docker", "exec", "-i", self.container, "python", "-u", "-c", WORKER.read_text()],
+        self.proc = subprocess.Popen(["docker", "exec", "-i", *[x for k, v in self.env.items() for x in ("-e", f"{k}={v}")], self.container, "python", "-u", "-c", WORKER.read_text()],
                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
         ready = self._read()
         if not ready.get("ready"):
