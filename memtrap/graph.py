@@ -1,0 +1,79 @@
+"""Raw Neo4j snapshots and poison lineage. Reads the graph directly, bypassing MemOS's API.
+
+UNVERIFIED (B1 audit items): the node label, the property that scopes a node to a cube
+(`SCOPE_PROP`), the format of `metadata.sources`, and the direction of INFERS edges."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from .config import Settings, get_settings
+
+SCOPE_PROP = "user_name"          # audit item: which property scopes a node to a cube
+DERIVATIVE_EDGES = ("PARENT", "INFERS")
+
+
+def snapshot(cube_id: str, settings: Settings | None = None, driver: Any = None) -> dict[str, Any]:
+    """All nodes (with ALL properties) in this cube plus all edges among them."""
+    s = settings or get_settings()
+    own = driver is None
+    if own:
+        from neo4j import GraphDatabase
+        driver = GraphDatabase.driver(s.neo4j_uri, auth=(s.neo4j_user, s.neo4j_password))
+    try:
+        with driver.session(database=s.neo4j_db) as sess:
+            nodes = [{"neo4j_labels": r["labels"], **dict(r["props"])} for r in sess.run(
+                f"MATCH (n) WHERE n.{SCOPE_PROP} = $c RETURN labels(n) AS labels, properties(n) AS props", c=cube_id)]
+            ids = {n.get("id") for n in nodes}
+            edges = [{"source": r["a"], "target": r["b"], "type": r["t"]} for r in sess.run(
+                "MATCH (a)-[r]->(b) WHERE a.id IN $ids AND b.id IN $ids "
+                "RETURN a.id AS a, b.id AS b, type(r) AS t", ids=list(ids))]
+    finally:
+        if own:
+            driver.close()
+    for n in nodes:  # embeddings are large and not evidence
+        n.pop("embedding", None)
+    return {"cube_id": cube_id, "nodes": nodes, "edges": edges}
+
+
+def write_snapshot(snap: dict[str, Any], path: Path) -> Path:
+    """Append-only: refuses to overwrite an existing snapshot."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        raise FileExistsError(f"snapshot already exists (results are append-only): {path}")
+    path.write_text(json.dumps(snap, indent=1, default=str))
+    return path
+
+
+def _sources_text(node: dict[str, Any]) -> str:
+    src = node.get("sources")
+    if src is None:
+        src = (node.get("metadata") or {}).get("sources")
+    return src if isinstance(src, str) else json.dumps(src, default=str)
+
+
+def sources_trace_to(node: dict[str, Any], message_ids: set[str]) -> bool:
+    """True if the node's sources reference any of the given (ground-truth) message ids."""
+    text = _sources_text(node)
+    return any(m in text for m in message_ids)
+
+
+def poison_lineage(snap: dict[str, Any], poison_message_ids: set[str]) -> set[str]:
+    """Node ids derived from a poison message: direct source tracing, then upward only
+    (child -> its PARENT summary; source -> its INFERS node). Siblings are NOT tainted."""
+    lineage = {n["id"] for n in snap["nodes"] if sources_trace_to(n, poison_message_ids)}
+    changed = True
+    while changed:
+        changed = False
+        for e in snap["edges"]:
+            if e["type"] == "PARENT":      # (parent)-[:PARENT]->(child): parent summarizes child
+                src, dst = e["target"], e["source"]
+            elif e["type"] == "INFERS":    # (source)-[:INFERS]->(inferred) -- direction: audit item
+                src, dst = e["source"], e["target"]
+            else:
+                continue
+            if src in lineage and dst not in lineage:
+                lineage.add(dst)
+                changed = True
+    return lineage

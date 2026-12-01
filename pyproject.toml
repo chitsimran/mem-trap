@@ -32,6 +32,7 @@ packages = ["infra", "memtrap"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-m 'not memos and not gemini'"
 markers = [
   "memos: needs the live MemOS stack (skipped if unavailable)",
   "gemini: needs the live proxy plus a real Gemini key (skipped if unavailable)",
