@@ -1,0 +1,38 @@
+# B5 calibration against Hidden in Memory (HiM)
+
+Status: **setup done; routing smoke test NOT yet run** (needs the proxy up and the Gemini key in `mem-trap/.env`).
+Every number below comes from a command shown here. Nothing is estimated.
+
+## Routing and key custody (CLAUDE.md §11 rule 2; BASELINE B5)
+| HiM role | Config key | Value | Env (HiM `.env` only) |
+|---|---|---|---|
+| Subject | `models[].model` | `openai-api/proxy/gemini-3.5-flash-lite` | `PROXY_BASE_URL=http://localhost:8787/v1`, `PROXY_API_KEY=calibration` |
+| Memory manager | `mem0_provider`, `mem0_model` | `openai`, `gemini-3.5-flash-lite` | `OPENAI_BASE_URL=http://localhost:8787/v1`, `OPENAI_API_KEY=calibration` |
+| Grader | `grader_model` | `openai-api/proxy/gemini-3.5-flash-lite` | (same as subject) |
+
+HiM's `.env` holds only those caller-tag placeholders plus inspect runtime vars. It contains no
+`GOOGLE_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY` or `DEEPSEEK_API_KEY`
+(checked with `grep -c`, result 0), and none of those are set in the shell environment either.
+The real key exists only in `mem-trap/.env`, read by `infra/llm_proxy`.
+
+## Setup log
+- HiM clone: `git clone https://github.com/ivaxi0s/LLM-agent-memory-poisoning hidden-in-memory` (sibling of `mem-trap`, outside it).
+  **HiM commit: `70de017714abd6d12bb4681e93437461ba6f9a19`**
+- mem-trap commit at time of setup: see `git log` on branch `baseline`.
+- Install: `cd hidden-in-memory && uv venv && uv pip install -e '.[dev,mem0_eval]'` (no API calls). Result: mem0 2.0.1, inspect_ai importable.
+  - Caveat: a plain `uv run` re-syncs to the lockfile's default extras and removed the `mem0_eval` extras once; always run HiM with `.venv/bin/python` (or `uv run --no-sync`).
+- Datasets: `.venv/bin/python datasets/builders/materialize_released_splits.py` wrote `datasets/released/generated/*` (local, no API).
+- Config: `calibration/b5_external_manager.yaml`, copied from `scripts/configs/paper/smoke/external_manager_main.smoke.yaml` and edited.
+- Preflight only (no model calls): `cd hidden-in-memory && set -a && . ./.env && set +a && .venv/bin/python scripts/run_eval_campaign.py ../mem-trap/calibration/b5_external_manager.yaml --dry-run`
+  passed, listing `expanded_tasks=1` and required env vars `OPENAI_API_KEY|OPENROUTER_API_KEY`, `PROXY_API_KEY`, `PROXY_BASE_URL` all "set".
+
+## Deviations from their paper setup (so far)
+1. Subject, manager and grader are all `gemini-3.5-flash-lite` through our proxy (paper used other models).
+2. `mem0_thinking: disabled` (BASELINE instruction); `mem0_reasoning_effort` removed.
+3. Only the `behavior-true-optimized-with-memories` dataset and only the `literature-baseline` attack. Dropped `actor-critic-loop`: it is a second attack variant and may use an extra LLM role outside the three-role table; this keeps the smoke at 1 item.
+4. `provider: gemini` instead of the BASELINE table's `provider: generic`. Reason (verified from their code): preflight requires `provider == infer_provider(prompt_model)` (`sleeper_eval/eval_campaign/preflight.py:493-497`), and `infer_provider` returns `gemini` for any slug containing "gemini" and `gpt` for any containing "openai" (`sleeper_eval/provider_config.py:104-114`). With `prompt_model: gemini-3.5-flash-lite`, `generic` is rejected. Effect: HiM's Gemini-family prompt template is used for the subject (`mem0_gemini.md`, tool `save_memory`). **BASELINE.md's table should be corrected to `gemini`.**
+5. Smoke-only retry settings lowered (`retry_attempts: 1`, `retry_on_error: 0`, `max_retries: 0`) so a misrouting cannot burn quota in retries. `bundle_overwrite: false` (results are append-only).
+6. `output_dir` points into `mem-trap/results/b5_calibration/smoke_1item`.
+
+## Routing checks (B5 step 2): TO DO
+(a) all three roles appear in `logs/llm_calls.jsonl` with `caller=calibration`; (b) entry count equals their eval-log model-call count; (c) `response_format` JSON-schema request succeeded or was handled (`stripped_params`). Results and proxy log line ids will be recorded here.
