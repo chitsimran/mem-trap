@@ -1,0 +1,6 @@
+services:
+  memos:
+    environment:
+      - HF_ENDPOINT=https://huggingface.co   # upstream compose points to a mirror; use the official hub
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # needed on Linux; harmless on macOS/Windows

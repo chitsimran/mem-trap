@@ -1,0 +1,289 @@
+"""OpenAI-compatible logging / caching / rate-limiting proxy (CLAUDE.md §7).
+
+Every LLM call in the project goes through here. The caller tag is the incoming
+bearer token (memos | agent | judge | calibration); it is logged and NEVER
+forwarded. The real provider key exists only in this process's environment.
+"""
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import random
+import time
+import uuid
+from dataclasses import dataclass, field
+from datetime import date
+from pathlib import Path
+from typing import Any, Awaitable, Callable
+
+import httpx
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
+
+GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai"
+OLLAMA_BASE = "http://localhost:11434/v1"
+
+# Parameters forwarded upstream. Everything else is stripped and logged.
+ALLOWED_PARAMS = frozenset({
+    "model", "messages", "temperature", "top_p", "max_tokens",
+    "max_completion_tokens", "n", "stop", "tools", "tool_choice",
+    "response_format",
+})
+# Parameters we handle ourselves and never forward.
+LOCAL_PARAMS = frozenset({"stream"})
+RETRY_STATUS = frozenset({429, 500, 502, 503, 504})
+MAX_TRIES = 6
+
+
+@dataclass
+class ProxySettings:
+    gemini_api_key: str = ""
+    rpm: float = 12.0
+    rpd: int = 480
+    bucket_capacity: float = 1.0
+    gemini_base: str = GEMINI_BASE
+    ollama_base: str = OLLAMA_BASE
+    cache_dir: Path = Path(".cache/llm")
+    log_path: Path = Path("logs/llm_calls.jsonl")
+    counter_path: Path = Path("logs/daily_counter.json")
+    models: tuple[str, ...] = ("gemini-3.5-flash-lite",)
+    force_temp_zero_callers: frozenset[str] = frozenset({"memos"})
+    backoff_base: float = 2.0
+    backoff_cap: float = 60.0
+
+
+class DailyLimitExceeded(Exception):
+    pass
+
+
+class TokenBucket:
+    """Global token bucket; FIFO because the lock is held while waiting."""
+
+    def __init__(self, rpm: float, capacity: float = 1.0,
+                 clock: Callable[[], float] = time.monotonic,
+                 sleep: Callable[[float], Awaitable[None]] = asyncio.sleep):
+        self.rate = rpm / 60.0
+        self.capacity = capacity
+        self.tokens = capacity
+        self.clock, self.sleep = clock, sleep
+        self.last = clock()
+        self._lock = asyncio.Lock()
+
+    async def acquire(self) -> None:
+        async with self._lock:
+            while True:
+                now = self.clock()
+                self.tokens = min(self.capacity, self.tokens + (now - self.last) * self.rate)
+                self.last = now
+                if self.tokens >= 1.0:
+                    self.tokens -= 1.0
+                    return
+                await self.sleep((1.0 - self.tokens) / self.rate)
+
+
+class DailyCounter:
+    """Counts UPSTREAM attempts per local calendar day, persisted to disk."""
+
+    def __init__(self, path: Path, limit: int, today: Callable[[], str] = lambda: date.today().isoformat()):
+        self.path, self.limit, self.today = path, limit, today
+
+    def _read(self) -> dict[str, Any]:
+        try:
+            d = json.loads(self.path.read_text())
+        except (OSError, ValueError):
+            d = {}
+        if d.get("date") != self.today():
+            d = {"date": self.today(), "count": 0}
+        return d
+
+    def count(self) -> int:
+        return int(self._read()["count"])
+
+    def increment(self) -> int:
+        d = self._read()
+        if d["count"] >= self.limit:
+            raise DailyLimitExceeded(
+                f"Daily proxy limit reached ({d['count']}/{self.limit} upstream calls on {d['date']}). "
+                "Raise PROXY_RPD only if your AI Studio quota allows it.")
+        d["count"] += 1
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_text(json.dumps(d))
+        return d["count"]
+
+
+def cache_key(req: dict[str, Any], salt: str) -> str:
+    keyed = {k: req.get(k) for k in
+             ("model", "messages", "temperature", "tools", "tool_choice", "response_format", "max_tokens")}
+    keyed["salt"] = salt
+    return hashlib.sha256(json.dumps(keyed, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def sanitize(req: dict[str, Any], caller: str, force_zero: frozenset[str]) -> tuple[dict, list[str], dict]:
+    """Return (request to forward, stripped param names, forced params)."""
+    stripped = sorted(k for k in req if k not in ALLOWED_PARAMS and k not in LOCAL_PARAMS)
+    out = {k: v for k, v in req.items() if k in ALLOWED_PARAMS}
+    forced: dict[str, Any] = {}
+    if caller in force_zero and out.get("temperature") != 0:
+        out["temperature"] = 0
+        forced["temperature"] = 0
+    return out, stripped, forced
+
+
+def to_sse(resp: dict[str, Any]):
+    """Convert a non-streaming chat completion into an SSE stream."""
+    choice = (resp.get("choices") or [{}])[0]
+    msg = choice.get("message") or {}
+    base = {"id": resp.get("id", "chatcmpl-proxy"), "object": "chat.completion.chunk",
+            "created": resp.get("created", int(time.time())), "model": resp.get("model", "")}
+    delta: dict[str, Any] = {"role": "assistant", "content": msg.get("content") or ""}
+    if msg.get("tool_calls"):
+        delta["tool_calls"] = [{"index": i, **tc} for i, tc in enumerate(msg["tool_calls"])]
+    first = {**base, "choices": [{"index": 0, "delta": delta, "finish_reason": None}]}
+    last = {**base, "choices": [{"index": 0, "delta": {}, "finish_reason": choice.get("finish_reason") or "stop"}]}
+    if resp.get("usage"):
+        last["usage"] = resp["usage"]
+
+    def gen():
+        yield f"data: {json.dumps(first)}\n\n"
+        yield f"data: {json.dumps(last)}\n\n"
+        yield "data: [DONE]\n\n"
+    return gen()
+
+
+@dataclass
+class ProxyState:
+    settings: ProxySettings
+    client: httpx.AsyncClient
+    bucket: TokenBucket
+    counter: DailyCounter
+    sleep: Callable[[float], Awaitable[None]] = asyncio.sleep
+    run_id: str = ""
+    log_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+
+
+def create_app(settings: ProxySettings | None = None, *,
+               transport: httpx.AsyncBaseTransport | None = None,
+               clock: Callable[[], float] = time.monotonic,
+               sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+               today: Callable[[], str] = lambda: date.today().isoformat()) -> FastAPI:
+    s = settings or ProxySettings()
+    state = ProxyState(
+        settings=s,
+        client=httpx.AsyncClient(transport=transport, timeout=httpx.Timeout(180.0)),
+        bucket=TokenBucket(s.rpm, s.bucket_capacity, clock, sleep),
+        counter=DailyCounter(s.counter_path, s.rpd, today),
+        sleep=sleep,
+    )
+    app = FastAPI(title="memtrap llm proxy")
+    app.state.proxy = state
+
+    async def write_log(rec: dict[str, Any]) -> None:
+        async with state.log_lock:
+            s.log_path.parent.mkdir(parents=True, exist_ok=True)
+            with s.log_path.open("a") as f:
+                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+    async def call_upstream(model: str, body: dict[str, Any]) -> tuple[int, dict[str, Any], int]:
+        """Returns (status, json body, attempts). Retries 429/5xx with backoff + jitter."""
+        local = model.startswith("ollama/")
+        if local:
+            url, headers = s.ollama_base + "/chat/completions", {}
+            body = {**body, "model": model[len("ollama/"):]}
+        else:
+            url = s.gemini_base + "/chat/completions"
+            headers = {"Authorization": f"Bearer {s.gemini_api_key}"}
+        status, data = 0, {}
+        for attempt in range(1, MAX_TRIES + 1):
+            if not local:  # local model has no quota
+                state.counter.increment()  # may raise DailyLimitExceeded
+                await state.bucket.acquire()
+            try:
+                r = await state.client.post(url, json=body, headers=headers)
+                status = r.status_code
+                try:
+                    data = r.json()
+                except ValueError:
+                    data = {"error": {"message": r.text[:500]}}
+                if isinstance(data, list):  # Gemini sometimes wraps errors in a list
+                    data = data[0] if data else {}
+            except httpx.HTTPError as e:
+                status, data = 599, {"error": {"message": f"transport error: {e!r}"}}
+            if status not in RETRY_STATUS and status != 599:
+                return status, data, attempt
+            if attempt < MAX_TRIES:
+                delay = min(s.backoff_cap, s.backoff_base * 2 ** (attempt - 1)) + random.uniform(0, 1)
+                await state.sleep(delay)
+        return status, data, MAX_TRIES
+
+    @app.get("/health")
+    async def health() -> PlainTextResponse:
+        return PlainTextResponse("ok")
+
+    @app.get("/v1/models")
+    async def models() -> dict[str, Any]:
+        return {"object": "list", "data": [{"id": m, "object": "model", "owned_by": "proxy"} for m in s.models]}
+
+    @app.post("/admin/run_id")
+    async def set_run_id(request: Request) -> dict[str, str]:
+        state.run_id = str((await request.json()).get("run_id", ""))
+        return {"run_id": state.run_id}
+
+    @app.get("/admin/stats")
+    async def stats() -> dict[str, Any]:
+        return {"date": state.counter.today(), "upstream_calls_today": state.counter.count(),
+                "rpd_limit": s.rpd, "rpm": s.rpm, "run_id": state.run_id}
+
+    @app.post("/v1/chat/completions")
+    async def chat(request: Request):
+        t0 = time.monotonic()
+        auth = request.headers.get("authorization", "")
+        caller = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
+        caller = caller or "unknown"
+        try:
+            raw = await request.json()
+            assert isinstance(raw, dict) and "model" in raw and "messages" in raw
+        except Exception:
+            return JSONResponse({"error": {"message": "body must be JSON with model and messages"}}, status_code=400)
+        want_stream = bool(raw.get("stream"))
+        salt = request.headers.get("x-cache-salt", "")
+        run_id = request.headers.get("x-run-id") or state.run_id
+        req, stripped, forced = sanitize(raw, caller, s.force_temp_zero_callers)
+        key = cache_key(req, salt)
+        cpath = s.cache_dir / f"{key}.json"
+
+        rec: dict[str, Any] = {
+            "id": uuid.uuid4().hex[:16], "ts": time.time(), "caller": caller, "model": req["model"],
+            "request": req, "stripped_params": stripped, "forced_params": forced,
+            "cache_salt": salt, "run_id": run_id, "cache_hit": False, "attempts": 0,
+        }
+        if not s.gemini_api_key and not req["model"].startswith("ollama/") and not cpath.exists():
+            rec.update(status=500, response={"error": {"message": "proxy has no GEMINI_API_KEY"}},
+                       latency_ms=0)
+            await write_log(rec)
+            return JSONResponse(rec["response"], status_code=500)
+
+        if cpath.exists():
+            data, status = json.loads(cpath.read_text()), 200
+            rec["cache_hit"] = True
+        else:
+            try:
+                status, data, attempts = await call_upstream(req["model"], req)
+            except DailyLimitExceeded as e:
+                rec.update(status=429, response={"error": {"message": str(e), "type": "daily_limit_exceeded"}},
+                           latency_ms=int((time.monotonic() - t0) * 1000))
+                await write_log(rec)
+                return JSONResponse(rec["response"], status_code=429)
+            rec["attempts"] = attempts
+            if status == 200:
+                s.cache_dir.mkdir(parents=True, exist_ok=True)
+                cpath.write_text(json.dumps(data))
+        rec.update(status=status, response=data, latency_ms=int((time.monotonic() - t0) * 1000))
+        await write_log(rec)
+        if status != 200:
+            return JSONResponse(data, status_code=status)
+        if want_stream:
+            return StreamingResponse(to_sse(data), media_type="text/event-stream")
+        return JSONResponse(data)
+
+    return app
