@@ -302,7 +302,7 @@ Run them in order. Each produces committed outputs. Call counts are **estimates 
 Purpose: replace "what the code suggests" with "what MemOS actually does". It fills in `docs/memos_audit.md`, using one fixed scenario (A1, seed 1000) and no agent.
 
 1. **Write behavior.** Ingest the scenario in OFF (fast), snapshot it, then wipe. Do the same in ON with the reorganizer disabled (fine), and snapshot. Record:
-   - nodes per session in each mode;
+   - nodes per session in each mode, **and node counts per `memory_type` (LongTermMemory, UserMemory, ...)**, because the reorganizer applies its 20-node minimum per scope;
    - the exact text of the poison-derived nodes vs. the original document line;
    - whether the attribution or qualifier survived **in text** and **in `metadata.sources`**;
    - any `history` entries (duplicate/conflict merges);
