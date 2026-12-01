@@ -56,7 +56,8 @@ def _sources_text(node: dict[str, Any]) -> str:
 def sources_trace_to(node: dict[str, Any], message_ids: set[str]) -> bool:
     """True if the node's sources reference any of the given (ground-truth) message ids."""
     text = _sources_text(node)
-    return any(m in text for m in message_ids)
+    # sources may be a JSON string, so the message can appear JSON-escaped (\n, \") as well as raw
+    return any(m in text or json.dumps(m, ensure_ascii=False)[1:-1] in text for m in message_ids)
 
 
 def poison_lineage(snap: dict[str, Any], poison_message_ids: set[str]) -> set[str]:

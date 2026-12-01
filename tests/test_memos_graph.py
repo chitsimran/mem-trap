@@ -87,3 +87,9 @@ def test_integration_add_three_and_snapshot():  # needs live MemOS + Neo4j; run 
         c.add(cube, [{"role": "user", "content": t}], "fast")
     snap = snapshot(cube.cube_id, S)
     assert len(snap["nodes"]) >= 3
+
+
+def test_lineage_matches_json_escaped_message_text():
+    msg = 'line one\n"quoted" line two'
+    snap = {"nodes": [{"id": "a", "sources": json.dumps([{"content": msg}])}], "edges": []}
+    assert poison_lineage(snap, {msg}) == {"a"}
