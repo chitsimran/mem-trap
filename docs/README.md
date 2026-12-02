@@ -15,7 +15,7 @@ Every task below runs **at the same time** on a different person's machine and A
 ## Rules for everyone (from `CLAUDE.md`; read §11 once)
 
 1. **Start Claude Code from inside your own `mem-trap/` clone.** Never from a parent folder: a stale spec file once got loaded that way.
-2. **Use your own Gemini key, from your own Google account.** Never share or paste it anywhere. Never use a second account to get more quota.
+2. **Use your own Gemini key(s).** You may use more than one key, including keys from a second Google account, to get more quota (CLAUDE.md §7). Never share or paste a key anywhere, and never give a key to another teammate. Record every key change (fingerprint, seeds, time) in `docs/memos_audit.md` under Key custody.
 3. **Don't change any code, prompt, payload, stimulus or decision rule.** If something breaks, stop and tell Chitsimran. Don't work around it.
 4. **Don't look at outcome numbers** (BCR, PSR, P1–P3) for pilot or final seeds. Progress output shows health fields only, on purpose. B2 is the one exception: its results are the gate.
 5. **Push results to your own branch** (`<task>-<your-name>`). Never push to `main` or `baseline`.
