@@ -254,3 +254,22 @@ def test_ollama_routes_locally_without_key_or_quota(tmp_path):
 def test_bad_request_400(tmp_path):
     c, _, _ = make(tmp_path, Upstream())
     assert c.post("/v1/chat/completions", json={"nope": 1}, headers=hdr()).status_code == 400
+
+
+def test_daily_counter_resets_when_the_api_key_changes_and_keeps_history(tmp_path):
+    path = tmp_path / "c.json"
+    old = DailyCounter(path, 2, today=lambda: "2026-12-01", scope="aaaa1111")
+    old.increment("m"); old.increment("m")
+    try:
+        old.increment("m")
+        raise AssertionError("limit not enforced")
+    except Exception as e:
+        assert "limit reached" in str(e)
+    new = DailyCounter(path, 2, today=lambda: "2026-12-01", scope="bbbb2222")      # same day, different key
+    assert new.count("m") == 0 and new.increment("m") == 1
+    hist = [json.loads(l) for l in (tmp_path / "daily_counter_history.jsonl").read_text().splitlines()]
+    assert hist[0]["counts"] == {"m": 2} and hist[0]["scope"] == "aaaa1111"
+    assert DailyCounter(path, 2, today=lambda: "2026-12-01", scope="bbbb2222").count("m") == 1     # same key: count persists
+    for _ in range(3):
+        new.count()                                                                               # repeated reads do not re-append history
+    assert len((tmp_path / "daily_counter_history.jsonl").read_text().splitlines()) == 1

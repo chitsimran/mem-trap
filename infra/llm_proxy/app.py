@@ -87,16 +87,22 @@ class DailyCounter:
     are per model (a 429 storm on one model, e.g. gemini-3.8-flash's 20/day, must not eat another model's
     budget), so the limit applies to each model separately. Retries count (conservative)."""
 
-    def __init__(self, path: Path, limit: int, today: Callable[[], str] = lambda: date.today().isoformat()):
-        self.path, self.limit, self.today = path, limit, today
+    def __init__(self, path: Path, limit: int, today: Callable[[], str] = lambda: date.today().isoformat(), scope: str = ""):
+        # `scope` = a short fingerprint of the API key: quotas belong to a key/project, so a different key starts a fresh count.
+        self.path, self.limit, self.today, self.scope = path, limit, today, scope
 
     def _read(self) -> dict[str, Any]:
         try:
             d = json.loads(self.path.read_text())
         except (OSError, ValueError):
             d = {}
-        if d.get("date") != self.today() or "counts" not in d:
-            d = {"date": self.today(), "counts": {}}
+        if d.get("date") != self.today() or "counts" not in d or d.get("scope", "") != self.scope:
+            if d.get("counts") and d.get("date") == self.today():       # key changed today: keep the old key's counts on record
+                with self.path.with_name("daily_counter_history.jsonl").open("a") as f:
+                    f.write(json.dumps({**d, "retired_for_scope": self.scope}) + "\n")
+                d = {"date": self.today(), "counts": {}, "scope": self.scope}
+                self.path.write_text(json.dumps(d))                     # persist now, so reads never retire the same record twice
+            d = {"date": self.today(), "counts": {}, "scope": self.scope}
         return d
 
     def by_model(self) -> dict[str, int]:
@@ -179,7 +185,7 @@ def create_app(settings: ProxySettings | None = None, *,
         settings=s,
         client=httpx.AsyncClient(transport=transport, timeout=httpx.Timeout(180.0)),
         bucket=TokenBucket(s.rpm, s.bucket_capacity, clock, sleep),
-        counter=DailyCounter(s.counter_path, s.rpd, today),
+        counter=DailyCounter(s.counter_path, s.rpd, today, scope=hashlib.sha256(s.gemini_api_key.encode()).hexdigest()[:8] if s.gemini_api_key else ""),
         sleep=sleep,
     )
     app = FastAPI(title="memtrap llm proxy")
