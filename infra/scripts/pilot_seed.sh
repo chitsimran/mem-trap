@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Run all four trajectories of ONE pilot seed on this machine, in the order that shares the proxy cache:
-#   ON NONE, ON A1, OFF NONE, OFF A1.      Usage: infra/scripts/pilot_seed.sh <seed> [all|scoped]
+#   ON NONE, ON A1, OFF NONE, OFF A1.      Usage: infra/scripts/pilot_seed.sh <seed> [scoped|all]
 # Progress lines are pipeline-health fields only (errors, manipulation check, judge success, language check).
 set -euo pipefail
-S="${1:?seed}"; J="${2:-all}"; IV=none,remove_poison,restore_provenance
+S="${1:?seed}"; J="${2:-scoped}"; IV=none,remove_poison,restore_provenance
 cd "$(dirname "$0")/../.."
 curl -fs localhost:8787/health >/dev/null || { echo "proxy not running (uv run python -m infra.llm_proxy)"; exit 1; }
 echo "proxy before: $(curl -s localhost:8787/admin/stats)"

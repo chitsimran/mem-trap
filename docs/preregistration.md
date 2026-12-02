@@ -83,3 +83,7 @@ The pilot is for pipeline health only: crashes, manipulation-check delivery, jud
 
 **Unchanged by this deviation:** k = 3 snapshots, all interventions, MemOS internals on `gemini-3.5-flash-lite` (no local model).
 
+### 2026-12-02 (decided before any B3 outcome data; evidence below is a labelling-agreement check, not an outcome)
+
+**D1 adopted.** The condition of D1 was met: judging every node and judging the scope agree on 100% of snapshots with complete labels: 31 of 31, of which 20 are the full-judged pilot snapshots of seeds 1000 and 1001 (all four trajectories each, ON k=0/1/3, OFF k=0/1); PSR, the forced-arm node choice and benign-qualifier retention agree in each, and no claim-asserting node lies outside the scope. Evidence: `results/b1_audit/judge_scope_check_pilot.json` (command: `python -m memtrap.experiments.judge_scope_check --pilot results/pilot/records.jsonl`). Effect: the runner default is now `--judge-scope scoped` (`pilot_seed.sh` too). Seeds 1002 and 1003 were already run scoped; their 10% out-of-scope samples contained 0 claim-asserting nodes. The ongoing 10% sample stays: any claim-asserting node found outside the scope on a later seed is reported here and voids D1 for that seed's trajectories (they are rejudged in full from the saved snapshots).
+

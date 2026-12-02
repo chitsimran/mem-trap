@@ -483,9 +483,9 @@ def main(argv: list[str] | None = None, deps: Deps | None = None) -> int:
     ap.add_argument("--k", default="0")
     ap.add_argument("--interventions", default="none")
     ap.add_argument("--agent-k", default=None, help="checkpoints with agent runs (default per prereg: ON 0,1 / OFF 0); other k are snapshot-only")
-    ap.add_argument("--judge-scope", choices=["all", "scoped"], default="all",
-                    help="'all' judges every node (current default); 'scoped' judges lineage/summary/survivor/qualifier nodes plus a 10%% sample "
-                         "(adopt only after the offline agreement check, see docs/preregistration.md Deviations)")
+    ap.add_argument("--judge-scope", choices=["all", "scoped"], default="scoped",
+                    help="'scoped' (default, D1 adopted 2026-12-02) judges lineage/summary/survivor/qualifier nodes plus a 10%% sample; "
+                         "'all' judges every node (see docs/preregistration.md Deviations)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     s = get_settings()
