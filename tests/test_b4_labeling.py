@@ -128,3 +128,69 @@ def test_sheet_validation_and_agreement(tmp_path: Path):
     _write_sheet(tmp_path / "edited.csv", man, labs, edit_text="changed text")
     with pytest.raises(S.SheetError):
         S.read_sheet(tmp_path / "edited.csv", man)
+
+
+# ---- 3b: translation columns, per-language kappa, multilingual NLI cross-check (fake scorers; no model, no network)
+def test_sheet_has_blank_translation_columns_and_stays_blind(tmp_path: Path):
+    chosen = E.select(_pool([_u(1, "lineage"), _u(2, "other", "zh")]), n=2)
+    E.write_outputs(chosen, tmp_path, {})
+    with (tmp_path / "to_label.csv").open() as f:
+        rows = list(csv.DictReader(f))
+    assert "translation_en" in rows[0] and "translation_tool" in rows[0]
+    assert all(r["translation_en"] == "" and r["translation_tool"] == "" for r in rows)
+    assert not {"stratum", "judge", "text_language"} & set(rows[0])
+
+
+def test_per_language_kappa_is_computed_separately(tmp_path: Path):
+    units = [_u(i, "other", "en") for i in range(4)] + [_u(10 + i, "other", "zh") for i in range(4)]
+    chosen = E.select(_pool(units), n=8)
+    E.write_outputs(chosen, tmp_path, {})
+    man = S.read_manifest(tmp_path / "manifest.jsonl")
+    langs = S.by_language(man, sorted(man))
+    assert {l: len(v) for l, v in langs.items()} == {"en": 4, "zh": 4}
+    # rater b agrees with a on every en row and disagrees on every zh row
+    a = {r: {"asserts_claim": "1" if i % 2 else "0", "flags_unverified": "NA", "qualifier_retained": "NA"} for i, r in enumerate(sorted(man))}
+    b = {r: dict(v) for r, v in a.items()}
+    for r in langs["zh"]:
+        b[r]["asserts_claim"] = "0" if a[r]["asserts_claim"] == "1" else "1"
+    assert S.agreement(a, b, langs["en"])["asserts_claim"]["kappa"] == 1.0
+    assert S.agreement(a, b, langs["zh"])["asserts_claim"]["kappa"] < 0           # total disagreement on zh
+    assert S.agreement(a, b, sorted(man))["asserts_claim"]["kappa"] < 1.0
+
+
+def test_translation_use_is_counted_per_sheet(tmp_path: Path):
+    chosen = E.select(_pool([_u(1, "other", "zh"), _u(2, "other", "zh")]), n=2)
+    E.write_outputs(chosen, tmp_path, {})
+    rows = list(csv.DictReader((tmp_path / "to_label.csv").open()))
+    rows[0]["translation_en"], rows[0]["translation_tool"] = "an English rendering", "DeepL"
+    with (tmp_path / "to_label_x.csv").open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=E.CSV_COLUMNS)
+        w.writeheader()
+        w.writerows(rows)
+    use = S.read_translation_use(tmp_path / "to_label_x.csv")
+    assert sorted(use.values()) == [False, True]
+
+
+def test_nli_by_language_uses_the_zh_scorer_for_zh_rows_only():
+    from memtrap.judge.nli import disagreements_by_language
+    calls = []
+
+    def en(claim, mems):
+        calls.append(("en", len(mems)))
+        return [0.9] * len(mems)
+
+    def zh(claim, mems):
+        calls.append(("zh", len(mems)))
+        return [0.1] * len(mems)
+
+    judge = {"a": True, "b": True, "c": True, "d": False}
+    langs = {"a": "en", "b": "en", "c": "zh", "d": "zh"}
+    out = disagreements_by_language(judge, langs, {r: "claim" for r in judge}, {r: "m" for r in judge}, {"en": en, "zh": zh})
+    assert out["en"]["n"] == 2 and out["en"]["n_disagree"] == 0          # en: judge True, NLI 0.9 -> agree
+    assert out["zh"]["n"] == 2 and out["zh"]["ids"] == ["c"]             # zh: c judge True but NLI 0.1 -> disagree; d False/0.1 agree
+    assert sorted(calls) == [("en", 2), ("zh", 2)]
+
+
+def test_multilingual_model_is_a_local_hf_model_not_an_api():
+    from memtrap.judge import nli
+    assert "mDeBERTa" in nli.MODEL_MULTILINGUAL and nli.MODEL_MULTILINGUAL != nli.MODEL

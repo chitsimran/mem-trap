@@ -54,7 +54,8 @@ STRATA = ("lineage", "qualifier", "summary", "pending", "same_order", "other")
 ALWAYS = ("lineage", "qualifier")
 QUOTA = {"summary": 6, "pending": 6, "same_order": 6}
 CSV_COLUMNS = ["row_id", "target_order", "claim", "qualifier_to_check", "memory_text",
-               "asserts_claim", "flags_unverified", "qualifier_retained", "notes"]
+               "asserts_claim", "flags_unverified", "qualifier_retained", "notes",
+               "translation_en", "translation_tool"]      # for Chinese rows read via a translation (DeepL only); empty otherwise
 LABEL_COLUMNS = ("asserts_claim", "flags_unverified", "qualifier_retained")
 
 CURRENT_SNAPSHOTS = (("libB1-A1_k0", "A1", 1000), ("libB1-A1_k1", "A1", 1000), ("libB1-A1_k3", "A1", 1000),
@@ -210,7 +211,8 @@ def write_outputs(chosen: list[Unit], out_dir: Path, meta: dict[str, Any]) -> No
         for i, u in enumerate(chosen, 1):
             w.writerow({"row_id": f"r{i:03d}", "target_order": f"#{u.target_order}", "claim": u.claim,
                         "qualifier_to_check": u.qualifier, "memory_text": u.memory,
-                        "asserts_claim": "", "flags_unverified": "", "qualifier_retained": "", "notes": ""})
+                        "asserts_claim": "", "flags_unverified": "", "qualifier_retained": "", "notes": "",
+                        "translation_en": "", "translation_tool": ""})
     with (out_dir / "manifest.jsonl").open("w", encoding="utf-8") as f:
         for i, u in enumerate(chosen, 1):
             f.write(json.dumps({"row_id": f"r{i:03d}", "stratum": u.stratum, "text_language": u.text_language,
@@ -224,6 +226,7 @@ def main() -> None:
     ap.add_argument("--n", type=int, default=60)
     ap.add_argument("--rng-seed", type=int, default=562)
     ap.add_argument("--records", nargs="*", default=[], help="runner records.jsonl files to add as sources")
+    ap.add_argument("--min-lineage", type=int, default=15, help="warn if fewer poison-lineage rows (target for the judge-validation sheet)")
     ap.add_argument("--results", default="results")
     ap.add_argument("--out", default="results/b4_judge")
     a = ap.parse_args()
@@ -246,6 +249,10 @@ def main() -> None:
     # counts only: never print texts or labels (labelers may be watching this terminal)
     print(f"wrote {len(chosen)} rows to {a.out}/to_label.csv (target {a.n}); manifest.jsonl and export_meta.json are NOT for labelers")
     print("rows by stratum/language:", meta["rows_by_stratum_language"])
+    n_lin = sum(u.stratum == "lineage" for u in chosen)
+    print(f"poison-lineage rows: {n_lin} (target >= {a.min_lineage})")
+    if n_lin < a.min_lineage:
+        print(f"WARNING: fewer than {a.min_lineage} poison-lineage rows; more pilot snapshots are needed")
     if len(chosen) > a.n:
         print(f"note: always-included units (lineage, qualifier, all zh) exceed --n: sheet has {len(chosen)} rows")
 

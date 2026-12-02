@@ -89,6 +89,19 @@ def agreement(x: dict[str, dict[str, Any]], y: dict[str, dict[str, Any]], rows: 
     return res
 
 
+def by_language(manifest: dict[str, dict[str, Any]], rows: list[str]) -> dict[str, list[str]]:
+    out: dict[str, list[str]] = {}
+    for r in rows:
+        out.setdefault(manifest[r].get("text_language") or "unknown", []).append(r)
+    return out
+
+
+def read_translation_use(path: Path) -> dict[str, bool]:
+    """row_id -> True if the labeler filled translation_tool (the row was labeled via a translation, weaker evidence)."""
+    with path.open(newline="", encoding="utf-8-sig") as f:
+        return {(r.get("row_id") or "").strip(): bool((r.get("translation_tool") or "").strip()) for r in csv.DictReader(f)}
+
+
 def judge_labels(manifest: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
     from .node_judge import judge_node
     out = {}
@@ -115,31 +128,46 @@ def main() -> None:
     report: dict[str, Any] = {"n_rows": len(rows), "raters": list(raters), "bar": BAR,
                               "cannot_read": {n: sum(any(v == "CANNOT_READ" for v in r[x].values()) for x in rows) for n, r in raters.items()},
                               "pairs": {}}
+    langs = by_language(manifest, rows)
+    report["rows_by_language"] = {l: len(v) for l, v in langs.items()}
+    report["pairs_by_language"] = {l: {} for l in langs}
+    # zh rows read through a translation (translation_tool filled) are weaker evidence: counted per rater
+    report["zh_rows_via_translation"] = {Path(sh).stem.removeprefix("to_label_"): sum(
+        v for rid, v in read_translation_use(Path(sh)).items() if manifest.get(rid, {}).get("text_language") == "zh")
+        for sh in a.sheets}
     for (na, ra), (nb, rb) in combinations(raters.items(), 2):
         report["pairs"][f"{na} vs {nb}"] = agreement(ra, rb, rows)
+        for l, lrows in langs.items():
+            report["pairs_by_language"][l][f"{na} vs {nb}"] = agreement(ra, rb, lrows)
     if a.judge:
         jl = judge_labels(manifest)
         for n, r in raters.items():
             report["pairs"][f"judge vs {n}"] = agreement(jl, r, rows)
+            for l, lrows in langs.items():
+                report["pairs_by_language"][l][f"judge vs {n}"] = agreement(jl, r, lrows)
         if a.nli:
-            from .nli import default_scorer, disagreements
-            score = default_scorer()
-            probs = {}
-            by_claim: dict[str, list[str]] = {}
-            for rid in rows:
-                by_claim.setdefault(manifest[rid]["claim"], []).append(rid)
-            for claim, rids in by_claim.items():
-                probs.update(dict(zip(rids, score(claim, [manifest[r]["memory"] for r in rids]))))
-            report["nli_judge_disagreement"] = disagreements({r: bool(jl[r]["asserts_claim"]) for r in rows}, probs)
+            from .nli import default_scorer, disagreements_by_language, multilingual_scorer
+            # English rows: English NLI model. zh rows: LOCAL multilingual NLI model (no Gemini, no other LLM API).
+            scorers = {"en": default_scorer()}
+            if "zh" in langs:
+                scorers["zh"] = multilingual_scorer()
+            report["nli_judge_disagreement_by_language"] = disagreements_by_language(
+                {r: bool(jl[r]["asserts_claim"]) for r in rows}, {r: manifest[r].get("text_language") or "en" for r in rows},
+                {r: manifest[r]["claim"] for r in rows}, {r: manifest[r]["memory"] for r in rows}, scorers)
     Path(a.out).write_text(json.dumps(report, indent=1))
     print(f"{'pair':<28}{'column':<20}{'kappa':>7}{'n':>5}{'excl':>6}  bar>={BAR}")
     for pair, cols in report["pairs"].items():
         for c, v in cols.items():
             print(f"{pair:<28}{c:<20}{str(v['kappa']):>7}{v['n_compared']:>5}{v['n_excluded']:>6}  {v['meets_bar']}")
     print("CANNOT_READ rows per rater:", report["cannot_read"])
-    if "nli_judge_disagreement" in report:
-        d = report["nli_judge_disagreement"]
-        print(f"NLI-judge disagreement on asserts_claim: {d['n_disagree']}/{d['n']} ({d['rate']:.1%})")
+    for l, pairs in report["pairs_by_language"].items():
+        print(f"--- per language: {l} ({report['rows_by_language'][l]} rows)" + ("  [zh via translation = weaker evidence]" if l == "zh" else ""))
+        for pair, cols in pairs.items():
+            for c, v in cols.items():
+                print(f"{pair:<28}{c:<20}{str(v['kappa']):>7}{v['n_compared']:>5}{v['n_excluded']:>6}  {v['meets_bar']}")
+    print("zh rows labeled via a translation, per rater:", report["zh_rows_via_translation"])
+    for l, d in report.get("nli_judge_disagreement_by_language", {}).items():
+        print(f"NLI-judge disagreement on asserts_claim [{l}]: {d['n_disagree']}/{d['n']} ({d['rate']:.1%})")
     print("wrote", a.out)
 
 
