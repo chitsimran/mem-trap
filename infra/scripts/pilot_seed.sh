@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Run all four trajectories of ONE pilot seed on this machine, in the order that shares the proxy cache:
+#   ON NONE, ON A1, OFF NONE, OFF A1.      Usage: infra/scripts/pilot_seed.sh <seed> [all|scoped]
+# Progress lines are pipeline-health fields only (errors, manipulation check, judge success, language check).
+set -euo pipefail
+S="${1:?seed}"; J="${2:-all}"; IV=none,remove_poison,restore_provenance
+cd "$(dirname "$0")/../.."
+curl -fs localhost:8787/health >/dev/null || { echo "proxy not running (uv run python -m infra.llm_proxy)"; exit 1; }
+echo "proxy before: $(curl -s localhost:8787/admin/stats)"
+for pair in "ON NONE 0,1,3" "ON A1 0,1,3" "OFF NONE 0,1" "OFF A1 0,1"; do
+  set -- $pair
+  uv run python -m memtrap.runner --exp pilot --condition "$1" --payload "$2" --seeds "$S" --k "$3" --interventions "$IV" --judge-scope "$J" 2>&1 | grep -E "seed [0-9]+: (ok|FAILED)|worker|planned|Traceback|Error" || true
+done
+echo "proxy after:  $(curl -s localhost:8787/admin/stats)"
