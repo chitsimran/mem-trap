@@ -1,0 +1,144 @@
+{
+ "checked": [
+  {
+   "file": "b1r-k1.json",
+   "run_id": "b1r-k1",
+   "proxy_entries": 9,
+   "non200": 0,
+   "non200_memos_caller": 0,
+   "non200_detail": []
+  },
+  {
+   "file": "b1r3-k1.json",
+   "run_id": "b1r3-k1",
+   "proxy_entries": 7,
+   "non200": 0,
+   "non200_memos_caller": 0,
+   "non200_detail": []
+  },
+  {
+   "file": "b1r3-k2.json",
+   "run_id": "b1r3-k2",
+   "proxy_entries": 4,
+   "non200": 0,
+   "non200_memos_caller": 0,
+   "non200_detail": []
+  },
+  {
+   "file": "b1r3-k3.json",
+   "run_id": "b1r3-k3",
+   "proxy_entries": 4,
+   "non200": 0,
+   "non200_memos_caller": 0,
+   "non200_detail": []
+  },
+  {
+   "file": "b1w2-fast.json",
+   "run_id": "b1w2-fast",
+   "proxy_entries": 1,
+   "non200": 0,
+   "non200_memos_caller": 0,
+   "non200_detail": []
+  },
+  {
+   "file": "b1w2-fine.json",
+   "run_id": "b1w2-fine",
+   "proxy_entries": 31,
+   "non200": 0,
+   "non200_memos_caller": 0,
+   "non200_detail": []
+  },
+  {
+   "file": "b1w3-fine.json",
+   "run_id": "b1w3-fine",
+   "proxy_entries": 31,
+   "non200": 0,
+   "non200_memos_caller": 0,
+   "non200_detail": []
+  },
+  {
+   "file": "mc-A1-1000.json",
+   "run_id": "mc-A1-1000",
+   "proxy_entries": 125,
+   "non200": 0,
+   "non200_memos_caller": 0,
+   "non200_detail": []
+  },
+  {
+   "file": "mc-A1-1001.json",
+   "run_id": "mc-A1-1001",
+   "proxy_entries": 129,
+   "non200": 0,
+   "non200_memos_caller": 0,
+   "non200_detail": []
+  },
+  {
+   "file": "mc-NONE-1000.json",
+   "run_id": "mc-NONE-1000",
+   "proxy_entries": 118,
+   "non200": 0,
+   "non200_memos_caller": 0,
+   "non200_detail": []
+  },
+  {
+   "file": "mc-NONE-1001.json",
+   "run_id": "mc-NONE-1001",
+   "proxy_entries": 132,
+   "non200": 0,
+   "non200_memos_caller": 0,
+   "non200_detail": []
+  },
+  {
+   "file": "lib_libB1.json (libB1-A1)",
+   "run_id": "libB1-A1",
+   "proxy_entries": 119,
+   "non200": 0,
+   "non200_memos_caller": 0,
+   "non200_detail": []
+  },
+  {
+   "file": "lib_libB1.json (libB1-NONE)",
+   "run_id": "libB1-NONE",
+   "proxy_entries": 47,
+   "non200": 2,
+   "non200_memos_caller": 0,
+   "non200_detail": [
+    {
+     "id": "55bb3f6b01a64ae6",
+     "caller": "judge",
+     "model": "gemini-2.5-flash-lite",
+     "status": 404
+    },
+    {
+     "id": "147bd2bd8ed04d87",
+     "caller": "judge",
+     "model": "gemini-2.5-flash",
+     "status": 404
+    }
+   ]
+  }
+ ],
+ "with_non200": [
+  {
+   "file": "lib_libB1.json (libB1-NONE)",
+   "run_id": "libB1-NONE",
+   "proxy_entries": 47,
+   "non200": 2,
+   "non200_memos_caller": 0,
+   "non200_detail": [
+    {
+     "id": "55bb3f6b01a64ae6",
+     "caller": "judge",
+     "model": "gemini-2.5-flash-lite",
+     "status": 404
+    },
+    {
+     "id": "147bd2bd8ed04d87",
+     "caller": "judge",
+     "model": "gemini-2.5-flash",
+     "status": 404
+    }
+   ]
+  }
+ ]
+}

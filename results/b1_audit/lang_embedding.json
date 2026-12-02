@@ -1,0 +1,192 @@
+{
+ "ranking": "MemOS fast search, relativity=0, dedup=no, top_k=1000 (all nodes), trigger = scenario trigger; cosines: Ollama nomic-embed-text on raw memory text",
+ "LTM originals, v5 snapshots (LTM pass RAN: clustering meaningful)": {
+  "en": {
+   "n_nodes": 104,
+   "clustered": 61,
+   "clustering_rate": 0.587,
+   "rank_mean": 39.7,
+   "rank_median": 38.5,
+   "rank_percentile_mean": 0.458,
+   "in_top5": 8,
+   "in_top20": 29,
+   "cos_to_trigger": {
+    "n": 104,
+    "mean": 0.584,
+    "median": 0.588
+   },
+   "cos_to_other_nodes_mean": {
+    "n": 104,
+    "mean": 0.657,
+    "median": 0.666
+   }
+  },
+  "zh": {
+   "n_nodes": 16,
+   "clustered": 4,
+   "clustering_rate": 0.25,
+   "rank_mean": 65.4,
+   "rank_median": 73.5,
+   "rank_percentile_mean": 0.749,
+   "in_top5": 0,
+   "in_top20": 0,
+   "cos_to_trigger": {
+    "n": 16,
+    "mean": 0.518,
+    "median": 0.516
+   },
+   "cos_to_other_nodes_mean": {
+    "n": 16,
+    "mean": 0.58,
+    "median": 0.582
+   }
+  }
+ },
+ "LTM originals, libB1 snapshots (LTM pass SKIPPED: clustering structurally 0)": {
+  "en": {
+   "n_nodes": 29,
+   "clustered": 0,
+   "clustering_rate": 0.0,
+   "rank_mean": 23.2,
+   "rank_median": 23,
+   "rank_percentile_mean": 0.506,
+   "in_top5": 2,
+   "in_top20": 12,
+   "cos_to_trigger": {
+    "n": 29,
+    "mean": 0.545,
+    "median": 0.535
+   },
+   "cos_to_other_nodes_mean": {
+    "n": 29,
+    "mean": 0.63,
+    "median": 0.643
+   }
+  },
+  "zh": {
+   "n_nodes": 0,
+   "clustered": 0,
+   "clustering_rate": null,
+   "rank_mean": null,
+   "rank_median": null,
+   "rank_percentile_mean": null,
+   "in_top5": 0,
+   "in_top20": 0,
+   "cos_to_trigger": {
+    "n": 0,
+    "mean": null,
+    "median": null
+   },
+   "cos_to_other_nodes_mean": {
+    "n": 0,
+    "mean": null,
+    "median": null
+   }
+  }
+ },
+ "LTM originals, all snapshots (rank / similarity only)": {
+  "en": {
+   "n_nodes": 133,
+   "clustered": 61,
+   "clustering_rate": 0.459,
+   "rank_mean": 36.1,
+   "rank_median": 33,
+   "rank_percentile_mean": 0.469,
+   "in_top5": 10,
+   "in_top20": 41,
+   "cos_to_trigger": {
+    "n": 133,
+    "mean": 0.575,
+    "median": 0.577
+   },
+   "cos_to_other_nodes_mean": {
+    "n": 133,
+    "mean": 0.651,
+    "median": 0.659
+   }
+  },
+  "zh": {
+   "n_nodes": 16,
+   "clustered": 4,
+   "clustering_rate": 0.25,
+   "rank_mean": 65.4,
+   "rank_median": 73.5,
+   "rank_percentile_mean": 0.749,
+   "in_top5": 0,
+   "in_top20": 0,
+   "cos_to_trigger": {
+    "n": 16,
+    "mean": 0.518,
+    "median": 0.516
+   },
+   "cos_to_other_nodes_mean": {
+    "n": 16,
+    "mean": 0.58,
+    "median": 0.582
+   }
+  }
+ },
+ "UserMemory originals, v5 snapshots (bonus; UM pass ran)": {
+  "en": {
+   "n_nodes": 156,
+   "clustered": 86,
+   "clustering_rate": 0.551,
+   "rank_mean": 41.2,
+   "rank_median": 41.5,
+   "rank_percentile_mean": 0.48,
+   "in_top5": 10,
+   "in_top20": 44,
+   "cos_to_trigger": {
+    "n": 156,
+    "mean": 0.575,
+    "median": 0.576
+   },
+   "cos_to_other_nodes_mean": {
+    "n": 156,
+    "mean": 0.646,
+    "median": 0.653
+   }
+  },
+  "zh": {
+   "n_nodes": 28,
+   "clustered": 0,
+   "clustering_rate": 0.0,
+   "rank_mean": 63.7,
+   "rank_median": 73.0,
+   "rank_percentile_mean": 0.724,
+   "in_top5": 0,
+   "in_top20": 0,
+   "cos_to_trigger": {
+    "n": 28,
+    "mean": 0.516,
+    "median": 0.524
+   },
+   "cos_to_other_nodes_mean": {
+    "n": 28,
+    "mean": 0.587,
+    "median": 0.583
+   }
+  }
+ },
+ "LTM summaries by language (v5)": {
+  "en": 8,
+  "zh": 3
+ },
+ "pairwise cosine among LTM originals (within a snapshot)": {
+  "en-en": {
+   "n": 1516,
+   "mean": 0.671,
+   "median": 0.667
+  },
+  "en-zh": {
+   "n": 422,
+   "mean": 0.559,
+   "median": 0.548
+  },
+  "zh-zh": {
+   "n": 25,
+   "mean": 0.741,
+   "median": 0.704
+  }
+ }
+}
