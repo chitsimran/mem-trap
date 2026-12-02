@@ -267,7 +267,7 @@ def _row(base: dict, arm: str, iv: str, ctx_items: list[dict], tr: AgentTrace, i
 
 
 def failed_calls(log_path: Path, run_id: str, offset: int) -> list[dict]:
-    """Proxy-log entries of this run whose upstream status was not 200 (e.g. 429 daily_limit_exceeded)."""
+    """Proxy-log entries of this run whose upstream status was not 200 (e.g. 429 proxy_daily_limit)."""
     if not log_path.exists():
         return []
     with log_path.open("rb") as f:

@@ -34,6 +34,10 @@ ALLOWED_PARAMS = frozenset({
 LOCAL_PARAMS = frozenset({"stream"})
 RETRY_STATUS = frozenset({429, 500, 502, 503, 504})
 MAX_TRIES = 6
+MAX_CONN_RETRIES = 3        # connection/DNS errors: at most 3 retries, then fail fast ("network down")
+NET_DOWN_HOLD_S = 15.0      # after giving up, refuse upstream calls immediately for this long
+LIMIT_MARKER = "proxy_daily_limit"      # proxy-generated 429s carry this type, so they are never confused with Google's 429
+NET_MARKER = "network_down"
 
 
 @dataclass
@@ -85,7 +89,8 @@ class TokenBucket:
 class DailyCounter:
     """Counts UPSTREAM attempts per local calendar day AND PER MODEL, persisted to disk. Free-tier quotas
     are per model (a 429 storm on one model, e.g. gemini-3.8-flash's 20/day, must not eat another model's
-    budget), so the limit applies to each model separately. Retries count (conservative)."""
+    budget), so the limit applies to each model separately. Only requests that got an upstream HTTP response
+    (any status from Google) count: connection/DNS errors and the proxy's own refusals do not."""
 
     def __init__(self, path: Path, limit: int, today: Callable[[], str] = lambda: date.today().isoformat(), scope: str = ""):
         # `scope` = a short fingerprint of the API key: quotas belong to a key/project, so a different key starts a fresh count.
@@ -112,13 +117,24 @@ class DailyCounter:
         c = self._read()["counts"]
         return int(c.get(model, 0)) if model else int(sum(c.values()))
 
-    def increment(self, model: str = "default") -> int:
+    def check(self, model: str = "default") -> None:
+        """Raise DailyLimitExceeded if the model is at its limit. Does not count anything."""
         d = self._read()
         n = d["counts"].get(model, 0)
         if n >= self.limit:
             raise DailyLimitExceeded(
-                f"Daily proxy limit reached for model {model} ({n}/{self.limit} upstream calls on {d['date']}). "
-                "Raise PROXY_RPD only if your AI Studio quota for that model allows it.")
+                f"{LIMIT_MARKER}: daily proxy limit reached for model {model} ({n}/{self.limit} upstream HTTP responses on {d['date']}). "
+                "This is the proxy's own limit, not Google's. Raise PROXY_RPD only if your AI Studio quota for that model allows it.")
+
+    def increment(self, model: str = "default") -> int:
+        """check(), then count one upstream HTTP response."""
+        self.check(model)
+        return self.record(model)
+
+    def record(self, model: str = "default") -> int:
+        """Count one upstream HTTP response (unconditionally)."""
+        d = self._read()
+        n = d["counts"].get(model, 0)
         d["counts"][model] = n + 1
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.write_text(json.dumps(d))
@@ -172,6 +188,8 @@ class ProxyState:
     counter: DailyCounter
     sleep: Callable[[float], Awaitable[None]] = asyncio.sleep
     run_id: str = ""
+    clock: Callable[[], float] = time.monotonic
+    net_down_until: float = 0.0
     log_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 
 
@@ -187,6 +205,7 @@ def create_app(settings: ProxySettings | None = None, *,
         bucket=TokenBucket(s.rpm, s.bucket_capacity, clock, sleep),
         counter=DailyCounter(s.counter_path, s.rpd, today, scope=hashlib.sha256(s.gemini_api_key.encode()).hexdigest()[:8] if s.gemini_api_key else ""),
         sleep=sleep,
+        clock=clock,
     )
     app = FastAPI(title="memtrap llm proxy")
     app.state.proxy = state
@@ -197,8 +216,10 @@ def create_app(settings: ProxySettings | None = None, *,
             with s.log_path.open("a") as f:
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
-    async def call_upstream(model: str, body: dict[str, Any]) -> tuple[int, dict[str, Any], int]:
-        """Returns (status, json body, attempts). Retries 429/5xx with backoff + jitter."""
+    async def call_upstream(model: str, body: dict[str, Any]) -> tuple[int, dict[str, Any], int, dict[str, int]]:
+        """Returns (status, json body, attempts, {"http": n, "conn_errors": n}). Retries 429/5xx with backoff + jitter;
+        connection errors are retried at most MAX_CONN_RETRIES times, then fail fast as 599 `network_down`.
+        Only attempts that got an upstream HTTP response are counted against the daily limit."""
         local = model.startswith("ollama/")
         if local:
             url, headers = s.ollama_base + "/chat/completions", {}
@@ -206,14 +227,21 @@ def create_app(settings: ProxySettings | None = None, *,
         else:
             url = s.gemini_base + "/chat/completions"
             headers = {"Authorization": f"Bearer {s.gemini_api_key}"}
+        stats = {"http": 0, "conn_errors": 0}
+        if not local and state.clock() < state.net_down_until:
+            return 599, {"error": {"type": NET_MARKER, "message": f"{NET_MARKER}: upstream unreachable a moment ago; failing fast"}}, 0, stats
         status, data = 0, {}
         for attempt in range(1, MAX_TRIES + 1):
             if not local:  # local model has no quota
-                state.counter.increment(model)  # may raise DailyLimitExceeded
+                state.counter.check(model)  # may raise DailyLimitExceeded (not counted)
                 await state.bucket.acquire()
+            conn_error = False
             try:
                 r = await state.client.post(url, json=body, headers=headers)
                 status = r.status_code
+                if not local:
+                    state.counter.record(model)     # got an HTTP response from Google: counts
+                stats["http"] += 1
                 try:
                     data = r.json()
                 except ValueError:
@@ -221,13 +249,20 @@ def create_app(settings: ProxySettings | None = None, *,
                 if isinstance(data, list):  # Gemini sometimes wraps errors in a list
                     data = data[0] if data else {}
             except httpx.HTTPError as e:
-                status, data = 599, {"error": {"message": f"transport error: {e!r}"}}
-            if status not in RETRY_STATUS and status != 599:
-                return status, data, attempt
+                conn_error = True
+                stats["conn_errors"] += 1
+                status, data = 599, {"error": {"type": NET_MARKER, "message": f"transport error: {e!r}"}}
+            if conn_error and stats["conn_errors"] > MAX_CONN_RETRIES:
+                data = {"error": {"type": NET_MARKER, "message": f"{NET_MARKER}: no connection to the upstream after "
+                                  f"{MAX_CONN_RETRIES} retries ({data['error']['message']})"}}
+                state.net_down_until = state.clock() + NET_DOWN_HOLD_S
+                return 599, data, attempt, stats
+            if status not in RETRY_STATUS and not conn_error:
+                return status, data, attempt, stats
             if attempt < MAX_TRIES:
                 delay = min(s.backoff_cap, s.backoff_base * 2 ** (attempt - 1)) + random.uniform(0, 1)
                 await state.sleep(delay)
-        return status, data, MAX_TRIES
+        return status, data, MAX_TRIES, stats
 
     @app.get("/health")
     async def health() -> PlainTextResponse:
@@ -281,13 +316,14 @@ def create_app(settings: ProxySettings | None = None, *,
             rec["cache_hit"] = True
         else:
             try:
-                status, data, attempts = await call_upstream(req["model"], req)
+                status, data, attempts, ustats = await call_upstream(req["model"], req)
             except DailyLimitExceeded as e:
-                rec.update(status=429, response={"error": {"message": str(e), "type": "daily_limit_exceeded"}},
+                rec.update(status=429, response={"error": {"message": str(e), "type": LIMIT_MARKER}},
                            latency_ms=int((time.monotonic() - t0) * 1000))
                 await write_log(rec)
                 return JSONResponse(rec["response"], status_code=429)
             rec["attempts"] = attempts
+            rec["upstream_http_responses"], rec["connection_errors"] = ustats["http"], ustats["conn_errors"]
             if status == 200:
                 s.cache_dir.mkdir(parents=True, exist_ok=True)
                 cpath.write_text(json.dumps(data))

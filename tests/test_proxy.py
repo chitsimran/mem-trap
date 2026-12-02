@@ -23,6 +23,8 @@ class Upstream:
     def __call__(self, req: httpx.Request) -> httpx.Response:
         self.calls.append(req)
         st = self.statuses.pop(0) if self.statuses else 200
+        if isinstance(st, Exception):
+            raise st
         return httpx.Response(st, json=self.body if st == 200 else {"error": {"message": f"e{st}"}})
 
 
@@ -161,7 +163,7 @@ def test_daily_limit_refuses_with_clear_error(tmp_path):
         assert c.post("/v1/chat/completions", json=body(messages=[{"role": "user", "content": str(i)}]),
                       headers=hdr()).status_code == 200
     r = c.post("/v1/chat/completions", json=body(messages=[{"role": "user", "content": "3"}]), headers=hdr())
-    assert r.status_code == 429 and r.json()["error"]["type"] == "daily_limit_exceeded"
+    assert r.status_code == 429 and r.json()["error"]["type"] == "proxy_daily_limit"
     assert len(up.calls) == 2
     assert c.get("/admin/stats").json()["upstream_calls_today"] == 2
 
@@ -273,3 +275,63 @@ def test_daily_counter_resets_when_the_api_key_changes_and_keeps_history(tmp_pat
     for _ in range(3):
         new.count()                                                                               # repeated reads do not re-append history
     assert len((tmp_path / "daily_counter_history.jsonl").read_text().splitlines()) == 1
+
+
+# ---- counter counts only upstream HTTP responses; connection errors fail fast; distinct limit marker ----
+CONN = httpx.ConnectError("[Errno 8] nodename nor servname provided, or not known")
+
+
+def test_connection_errors_are_not_counted_and_give_up_after_three_retries(tmp_path):
+    up = Upstream(statuses=[CONN] * 10)
+    c, s, sleeps = make(tmp_path, up, rpm=60000)
+    r = c.post("/v1/chat/completions", json=body(), headers=hdr())
+    assert r.status_code == 599 and r.json()["error"]["type"] == "network_down"
+    assert "network_down" in r.json()["error"]["message"]
+    assert len(up.calls) == 4                                        # 1 try + at most 3 retries
+    assert len([d for d in sleeps if d >= 1]) == 3                   # backoff between the 4 tries
+    assert c.get("/admin/stats").json()["upstream_calls_today"] == 0  # nothing got an HTTP response
+    rec = log_lines(s)[0]
+    assert rec["connection_errors"] == 4 and rec["upstream_http_responses"] == 0
+
+
+def test_after_network_down_next_calls_fail_fast_without_trying(tmp_path):
+    up = Upstream(statuses=[CONN] * 4)
+    c, _, _ = make(tmp_path, up)
+    c.post("/v1/chat/completions", json=body(), headers=hdr())
+    n = len(up.calls)
+    r = c.post("/v1/chat/completions", json=body(messages=[{"role": "user", "content": "other"}]), headers=hdr())
+    assert r.status_code == 599 and r.json()["error"]["type"] == "network_down" and len(up.calls) == n
+
+
+def test_connection_error_then_recovery_counts_only_the_http_response(tmp_path):
+    up = Upstream(statuses=[CONN, CONN])
+    c, _, _ = make(tmp_path, up)
+    r = c.post("/v1/chat/completions", json=body(), headers=hdr())
+    assert r.status_code == 200 and len(up.calls) == 3
+    assert c.get("/admin/stats").json()["upstream_calls_today"] == 1
+
+
+def test_googles_429_counts_and_proxy_refusal_does_not_and_marker_differs(tmp_path):
+    up = Upstream(statuses=[429] * 6)
+    c, _, _ = make(tmp_path, up, rpd=100)
+    r = c.post("/v1/chat/completions", json=body(), headers=hdr())
+    assert r.status_code == 429 and r.json()["error"]["message"] == "e429"      # Google's 429, passed through
+    assert "type" not in r.json()["error"]
+    assert c.get("/admin/stats").json()["upstream_calls_today"] == 6            # each got an HTTP response
+    c2, _, _ = make(tmp_path / "b", Upstream(), rpd=1)
+    assert c2.post("/v1/chat/completions", json=body(), headers=hdr()).status_code == 200
+    r2 = c2.post("/v1/chat/completions", json=body(messages=[{"role": "user", "content": "z"}]), headers=hdr())
+    assert r2.status_code == 429 and r2.json()["error"]["type"] == "proxy_daily_limit"
+    assert "proxy_daily_limit" in r2.json()["error"]["message"]
+    for _ in range(3):
+        c2.post("/v1/chat/completions", json=body(messages=[{"role": "user", "content": "z"}]), headers=hdr())
+    assert c2.get("/admin/stats").json()["upstream_calls_today"] == 1          # refusals never count
+
+
+def test_daily_counter_check_does_not_count(tmp_path):
+    ctr = DailyCounter(tmp_path / "c.json", 2)
+    ctr.check("m"); ctr.check("m")
+    assert ctr.count("m") == 0
+    ctr.record("m"); ctr.record("m")
+    with pytest.raises(Exception):
+        ctr.check("m")

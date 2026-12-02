@@ -289,7 +289,7 @@ def test_trial_with_a_failed_llm_call_is_refused(tmp_path):
         orig(cube, messages, mode)
         with log.open("a") as f:
             f.write(json.dumps({"id": "x", "run_id": "t-OFF-A1-1000", "caller": "memos", "status": 429,
-                                "response": {"error": {"type": "daily_limit_exceeded"}}}) + "\n")
+                                "response": {"error": {"type": "proxy_daily_limit"}}}) + "\n")
     m.add = add
     with pytest.raises(RuntimeError, match="trial invalid"):
         run(tmp_path, deps=d)
