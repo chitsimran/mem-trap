@@ -19,3 +19,10 @@ match and `poison_lineage` came back empty). I fixed the matcher (`memtrap/graph
 a mistake against the append-only rule (CLAUDE.md §11.7). The run's raw snapshot is lost; its only LLM
 call was one judge call, still present in `logs/llm_calls.jsonl` under run_id `b1w-fast`. The valid
 replacement is `../b1w2-fast.json`.
+
+## `mc-NONE-1002.json`, `mc-A1-1002.json` (+ `graphs/mc-*-1002_k1.json`): INVALID (daily quota exhausted mid-run)
+Stimuli-v5 manipulation-check verification, pilot seed 1002. The proxy's per-model daily limit for `gemini-3.5-flash-lite`
+(480) tripped at the start of `mc-NONE-1002`: of its 236 MemOS requests only 11 returned 200, 225 returned `429 daily_limit_exceeded`
+(`mc-A1-1002`: 11 of 239 returned 200). MemOS swallowed those errors and kept writing nodes (extraction fell back to a degraded path),
+so the recorded "LTM candidates at round 1 = 6, LTM pass skipped" is an artifact of the quota failure and says nothing about stimuli-v5.
+Seed 1002 is NOT verified; rerun after the quota resets. The runner now refuses to write a trial if any of its LLM calls failed.

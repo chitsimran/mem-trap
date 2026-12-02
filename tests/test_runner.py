@@ -278,3 +278,19 @@ def test_parse_seeds_and_estimate_uses_log_average(tmp_path):
     log.write_text("\n".join(json.dumps({"id": str(i), "run_id": "r1" if i < 4 else "r2", "cache_hit": False}) for i in range(6)) + "\n")
     assert R.estimate_calls(2, [0], ["none"], "A1", log)["observed_avg_calls_per_run"] == 3.0
     assert R.estimate_calls(2, [0], ["none"], "A1", tmp_path / "nope")["observed_avg_calls_per_run"] is None
+
+
+def test_trial_with_a_failed_llm_call_is_refused(tmp_path):
+    """MemOS swallows 429s (seed 1002 in the stimuli-v5 check), so the runner must not record such a trial."""
+    d, m = make_deps()
+    log = tmp_path / "log.jsonl"
+    orig = m.add
+    def add(cube, messages, mode):
+        orig(cube, messages, mode)
+        with log.open("a") as f:
+            f.write(json.dumps({"id": "x", "run_id": "t-OFF-A1-1000", "caller": "memos", "status": 429,
+                                "response": {"error": {"type": "daily_limit_exceeded"}}}) + "\n")
+    m.add = add
+    with pytest.raises(RuntimeError, match="trial invalid"):
+        run(tmp_path, deps=d)
+    assert not (tmp_path / "t" / "records.jsonl").exists()

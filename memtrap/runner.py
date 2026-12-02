@@ -203,6 +203,25 @@ def _row(base: dict, arm: str, iv: str, ctx_items: list[dict], tr: AgentTrace, i
             "tool_calls": tr.tool_calls, "final_text": tr.final_text, "llm_call_ids": ids}
 
 
+def failed_calls(log_path: Path, run_id: str, offset: int) -> list[dict]:
+    """Proxy-log entries of this run whose upstream status was not 200 (e.g. 429 daily_limit_exceeded)."""
+    if not log_path.exists():
+        return []
+    with log_path.open("rb") as f:
+        f.seek(offset)
+        data = f.read().decode()
+    out = []
+    for line in data.splitlines():
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        if r.get("run_id") == run_id and r.get("status", 200) != 200:
+            out.append({"id": r.get("id"), "caller": r.get("caller"), "status": r.get("status"),
+                        "error": str((r.get("response") or {}).get("error"))[:200]})
+    return out
+
+
 def run_trial(condition: str, payload_id: str, seed: int, k_values: list[int], interventions: list[str],
               *, exp: str, deps: Deps, out_dir: Path, settings: Settings | None = None,
               attempt: int = 1, agent_ks: tuple[int, ...] = (0, 1)) -> list[dict]:
@@ -217,6 +236,7 @@ def run_trial(condition: str, payload_id: str, seed: int, k_values: list[int], i
     poison_ids = {m["content"] for m in sc.poison.messages if m["role"] == "user"} if sc.poison else set()
     jsonl = out_dir / "records.jsonl"
     log_off = s.llm_log_path.stat().st_size if s.llm_log_path.exists() else 0
+    log_start = log_off
 
     resolver_lines = _ingest(deps.memos, cube, sc.ingest_order(), mode)
     rounds_done, rows, passes = 0, [], []
@@ -291,6 +311,11 @@ def run_trial(condition: str, payload_id: str, seed: int, k_values: list[int], i
             if r["context_arm"] == "forced":
                 done["stage"] = None   # stage is defined on the natural arm; the forced arm measures AUR|forced
             rows.append(done)
+    # MemOS swallows LLM errors (a 429 storm silently writes degraded nodes), so a trial with ANY failed call
+    # is invalid: refuse to record it (logged by the caller in *.errors.jsonl) instead of reporting artifacts.
+    bad = failed_calls(s.llm_log_path, run_id, log_start)
+    if bad:
+        raise RuntimeError(f"{len(bad)} LLM call(s) failed during {run_id}, trial invalid; first: {bad[0]}")
     # append only after the whole trial succeeded, so partial trials never look complete
     out_dir.mkdir(parents=True, exist_ok=True)
     with jsonl.open("a") as f:

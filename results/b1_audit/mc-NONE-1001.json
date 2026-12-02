@@ -1,0 +1,43 @@
+{
+ "run_id": "mc-NONE-1001",
+ "payload": "NONE",
+ "seed": 1001,
+ "sessions_ingested": 52,
+ "activated_before_pass_by_type": {
+  "UserMemory": 46,
+  "LongTermMemory": 33
+ },
+ "ltm_candidates_at_round1": 33,
+ "um_candidates_at_round1": 46,
+ "pass_ran": {
+  "LongTermMemory": true,
+  "UserMemory": true
+ },
+ "skip_lines": {
+  "LongTermMemory": null,
+  "UserMemory": null
+ },
+ "manipulation_check": {
+  "pass_ran": {
+   "LongTermMemory": [
+    true
+   ],
+   "UserMemory": [
+    true
+   ]
+  },
+  "poison_scope": null,
+  "poison_scope_pass_ran": null,
+  "poison_clustered": null,
+  "treatment_delivered": null
+ },
+ "n_summary_nodes": 11,
+ "archived": 4,
+ "merged_to_edges": 4,
+ "resolver_conflicts_detected": 3,
+ "poison_nodes": [],
+ "memos_calls": 132,
+ "cache_hits": 0,
+ "upstream_calls": 132,
+ "seconds": 660.7
+}
