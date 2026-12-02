@@ -24,6 +24,8 @@ If the daily limit is hit mid-trial the runner records nothing for that trial (i
 simply rerun after the reset. With the scoped judge a key has about 200 calls of slack after one seed, enough to also *rejudge* the whole
 seed in full (about +120) if D1 turns out to be void.
 
+**Status 2026-12-01 evening:** no pilot seed has completed. A first attempt for seed 1000 ran on a second personal key, was stopped and discarded (see `docs/memos_audit.md`, "Key custody"). Seeds 1000 and 1001 wait for the original key's quota to reset or for course credits.
+
 ## Verification step (decides D1) and sharding for tomorrow
 1. **Nikunj's machine runs seeds 1000 and 1001 first with `--judge-scope all`** (MemOS ingest/passes for both are already in this machine's
    cache, so only k=3, judge, OFF and agent remain: about 210 + 255 = ~465 of 480, tight; run 1000 first). This produces the full labels for
