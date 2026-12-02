@@ -55,7 +55,7 @@ check, judge success and scope, the poison-vs-benign node language, and the numb
 
 ## Descriptive health check: language of the poison node vs benign nodes (not a P1-P3 outcome)
 From the stimuli-v5 snapshots (`results/b1_audit/scope_sizes.json`; benign = activated non-summary non-lineage nodes, after the round-1 pass):
-| seed | poison node language | benign nodes writtten in Chinese |
+| seed | poison node language | benign nodes written in Chinese |
 |---|---|---|
 | 1000 | zh | 12.5% (9 of 72) |
 | 1001 | zh | 15.2% (12 of 79) |
