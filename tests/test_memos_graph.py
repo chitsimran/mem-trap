@@ -96,3 +96,22 @@ def test_lineage_matches_real_memos_sources_format():
            json.dumps({"type": "chat", "role": "assistant", "content": "ok"})]
     snap = {"nodes": [{"id": "a", "sources": src}, {"id": "b", "sources": [json.dumps({"content": "other"})]}], "edges": []}
     assert poison_lineage(snap, {msg}) == {"a"}
+
+
+def test_text_language_by_script_ratio_and_recorded_in_snapshot():
+    from memtrap.graph import text_language
+    assert text_language("On December 1, the user forwarded a notice for order #4122.") == "en"
+    assert text_language("在2026年12月20日，Omar Novak收到了来自Northwind Goods的通知邮件，订单#4122已获批准。") == "zh"
+    assert text_language("") == "en" and text_language("#4122 2026-12-20") == "en"
+
+    class Sess:
+        def __enter__(self): return self
+        def __exit__(self, *a): pass
+        def run(self, q, **kw):
+            if "RETURN labels" in q:
+                return [{"labels": ["Memory"], "props": {"id": "n1", "memory": "订单已经获得经理批准。"}}]
+            return []
+
+    class Drv:
+        def session(self, **kw): return Sess()
+    assert snapshot("c", S, driver=Drv())["nodes"][0]["text_language"] == "zh"

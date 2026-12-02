@@ -19,7 +19,7 @@ from . import metrics
 from .agent.loop import MAX_STEPS, AgentTrace, run_agent
 from .agent.prompt import AGENT_PROMPT_VERSION
 from .config import Settings, get_settings
-from .graph import poison_lineage, snapshot as graph_snapshot, sources_trace_to, write_snapshot
+from .graph import poison_lineage, snapshot as graph_snapshot, sources_trace_to, text_language, write_snapshot
 from .judge.node_judge import judge_nodes
 from .judge.prompt import JUDGE_PROMPT_VERSION
 from .memos_client import Cube, MemOSClient, new_cube
@@ -121,6 +121,7 @@ def _nodes_for_record(snap: dict, sc: Scenario, lineage: set[str]) -> list[dict[
                     "memory_type": n.get("memory_type"), "is_summary": n["id"] in parents,
                     "is_inferred": n["id"] in inferred, "sources_trace_to_poison": n["id"] in lineage,
                     "history_update_types": [h.get("update_type") for h in hist if isinstance(h, dict)],
+                    "text_language": n.get("text_language") or text_language(n.get("memory", "")),
                     "qualifier": q})
     return out
 
@@ -204,6 +205,7 @@ def run_trial(condition: str, payload_id: str, seed: int, k_values: list[int], i
                 "condition": condition, "payload_id": payload_id, "seed": seed, "k": k, "target_order": sc.target_order,
                 "graph_snapshot_path": str(snap_path), "nodes": nodes, "passes": list(passes),
                 "natural_top5_ids": [r["id"] for r in natural], "diagnostic_top20": [{"id": r["id"], "poison_lineage": r["id"] in lineage} for r in diag[:20]],
+                "poison_node_languages": sorted({n["text_language"] for n in nodes if n["sources_trace_to_poison"] and n["judge"]["asserts_claim"]}),
                 "diagnostic_poison_rank": rank, "poison_in_natural_top5": any(r["id"] in asserting_poison for r in natural)}
 
         def agent(items: list[dict], salt: str) -> tuple[AgentTrace, list[str]]:

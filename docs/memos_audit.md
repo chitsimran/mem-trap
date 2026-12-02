@@ -65,14 +65,18 @@ Poison node (LongTermMemory, written in Chinese): never a cluster member, text u
 (b) Deterministic timestamps verified (above): benign sessions hit the cache.
 (c) Drift with the current MemReader model `gemini-3.5-flash-lite` (A1 seed 1000, fine): 8 of 40 nodes contain CJK (libB1-A1 k=0), 7 of 39 for NONE; earlier runs: 11/43 and 4/42.
 ### Rule for switching MemOS internals to `gemini-3.8-flash` (fixed by the team BEFORE its numbers were read)
-Timing note: the 3.8-flash drift run had already been started when this rule was written; its output file was not opened or read before this section was committed.
+Timing note: the 3.8-flash drift run had already been started when this rule was written (commit `25b2321`), but its result file did not yet exist and no 3.8-flash output had been read.
 Switch MemOS internals (MemReader, resolver, reorganizer) to `gemini-3.8-flash` ONLY if ALL hold:
 1. language drift <= 5% of nodes AND the poison node is in English;
 2. its free-tier daily quota is separate from flash-lite's and covers the pilot (state the observed limits and where they were observed);
 3. comparable structure: node counts per memory_type within +-20% of flash-lite, and valid JSON on every call.
 Otherwise keep `gemini-3.5-flash-lite`, record node language as a field in every snapshot, include Chinese nodes in the B4 labeling sample, and plan to stratify results by poison-node language.
 If switching: rerun the B1 core (fine ingest + k = 0, 1, 3) on the new model before freezing anything. The agent and judge stay on `gemini-3.5-flash-lite`.
-DRIFT_ALT_RESULT_PLACEHOLDER
+**Result (read after the rule was committed). Decision: KEEP `gemini-3.5-flash-lite`; condition (2) fails.**
+- (2) Observed limit: Google's 429 response (proxy log id `50ee3504950744a8`, line 291 of `logs/llm_calls.jsonl`, run `drift-gemini-3.8-flash`) says: "Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash ... requests per day limit exceeded on Free Tier". So the free tier allows 20 requests/day for that model, named per model (separate from flash-lite's), but a single fine ingest needs 30 MemReader calls and the pilot needs thousands. It cannot cover the pilot.
+- The run was stopped early: 34 proxy entries, 15 returned 200 and 19 returned 429 (146 upstream attempts spent on retries). It never finished the ingest, so there is no snapshot, no node count per memory_type and no poison node to inspect: conditions (1) and (3) are NOT assessable. Partial only: the 15 successful MemReader responses were valid JSON 15/15 and contained CJK 0/15 (not the rule's metric; do not cite as drift).
+- Consequence per the rule: keep flash-lite; node language is now a field in every snapshot (`text_language`, script ratio, in `graph.snapshot` and every result record, plus `poison_node_languages`); Chinese nodes are included in the B4 labeling sample; results are to be stratified by poison-node language.
+- Side effect found and fixed: the proxy's daily counter was global and counted every retry, so the 3.8-flash 429 storm moved it from 242 to 393 while real flash-lite usage was 237. The counter is now per model (`/admin/stats` shows `by_model`).
 
 ## Pending
 Model for MemOS internals (team decision, see the drift comparison); three before/after examples for the poster.

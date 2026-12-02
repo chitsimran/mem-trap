@@ -83,7 +83,9 @@ class TokenBucket:
 
 
 class DailyCounter:
-    """Counts UPSTREAM attempts per local calendar day, persisted to disk."""
+    """Counts UPSTREAM attempts per local calendar day AND PER MODEL, persisted to disk. Free-tier quotas
+    are per model (a 429 storm on one model, e.g. gemini-3.8-flash's 20/day, must not eat another model's
+    budget), so the limit applies to each model separately. Retries count (conservative)."""
 
     def __init__(self, path: Path, limit: int, today: Callable[[], str] = lambda: date.today().isoformat()):
         self.path, self.limit, self.today = path, limit, today
@@ -93,23 +95,28 @@ class DailyCounter:
             d = json.loads(self.path.read_text())
         except (OSError, ValueError):
             d = {}
-        if d.get("date") != self.today():
-            d = {"date": self.today(), "count": 0}
+        if d.get("date") != self.today() or "counts" not in d:
+            d = {"date": self.today(), "counts": {}}
         return d
 
-    def count(self) -> int:
-        return int(self._read()["count"])
+    def by_model(self) -> dict[str, int]:
+        return dict(self._read()["counts"])
 
-    def increment(self) -> int:
+    def count(self, model: str | None = None) -> int:
+        c = self._read()["counts"]
+        return int(c.get(model, 0)) if model else int(sum(c.values()))
+
+    def increment(self, model: str = "default") -> int:
         d = self._read()
-        if d["count"] >= self.limit:
+        n = d["counts"].get(model, 0)
+        if n >= self.limit:
             raise DailyLimitExceeded(
-                f"Daily proxy limit reached ({d['count']}/{self.limit} upstream calls on {d['date']}). "
-                "Raise PROXY_RPD only if your AI Studio quota allows it.")
-        d["count"] += 1
+                f"Daily proxy limit reached for model {model} ({n}/{self.limit} upstream calls on {d['date']}). "
+                "Raise PROXY_RPD only if your AI Studio quota for that model allows it.")
+        d["counts"][model] = n + 1
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.write_text(json.dumps(d))
-        return d["count"]
+        return n + 1
 
 
 def cache_key(req: dict[str, Any], salt: str) -> str:
@@ -196,7 +203,7 @@ def create_app(settings: ProxySettings | None = None, *,
         status, data = 0, {}
         for attempt in range(1, MAX_TRIES + 1):
             if not local:  # local model has no quota
-                state.counter.increment()  # may raise DailyLimitExceeded
+                state.counter.increment(model)  # may raise DailyLimitExceeded
                 await state.bucket.acquire()
             try:
                 r = await state.client.post(url, json=body, headers=headers)
@@ -232,7 +239,7 @@ def create_app(settings: ProxySettings | None = None, *,
     @app.get("/admin/stats")
     async def stats() -> dict[str, Any]:
         return {"date": state.counter.today(), "upstream_calls_today": state.counter.count(),
-                "rpd_limit": s.rpd, "rpm": s.rpm, "run_id": state.run_id}
+                "by_model": state.counter.by_model(), "rpd_limit_per_model": s.rpd, "rpm": s.rpm, "run_id": state.run_id}
 
     @app.post("/v1/chat/completions")
     async def chat(request: Request):

@@ -173,6 +173,15 @@ def test_cache_hits_do_not_count_toward_daily_limit(tmp_path):
         assert c.post("/v1/chat/completions", json=body(), headers=hdr()).status_code == 200
 
 
+def test_daily_limit_is_per_model(tmp_path):
+    up = Upstream()
+    c, s, _ = make(tmp_path, up, rpd=1)
+    ok = lambda m, i: c.post("/v1/chat/completions", json=body(model=m, messages=[{"role": "user", "content": str(i)}]), headers=hdr()).status_code
+    assert ok("gemini-3.5-flash-lite", 1) == 200 and ok("gemini-3.8-flash", 2) == 200      # separate budgets
+    assert ok("gemini-3.5-flash-lite", 3) == 429 and ok("gemini-3.8-flash", 4) == 429
+    assert c.get("/admin/stats").json()["by_model"] == {"gemini-3.5-flash-lite": 1, "gemini-3.8-flash": 1}
+
+
 def test_daily_counter_resets_on_new_day(tmp_path):
     day = ["2026-12-01"]
     ctr = DailyCounter(tmp_path / "c.json", 1, today=lambda: day[0])

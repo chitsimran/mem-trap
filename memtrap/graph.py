@@ -10,6 +10,21 @@ from typing import Any
 
 from .config import Settings, get_settings
 
+import re
+
+_CJK = re.compile(r"[\u3400-\u9fff]")
+_LETTER = re.compile(r"[A-Za-z\u3400-\u9fff]")
+
+
+def text_language(text: str) -> str:
+    """'zh' if CJK characters are > 30% of the letters, else 'en' (script ratio; descriptive covariate for
+    stratifying results by node language, NOT a metric)."""
+    letters = _LETTER.findall(text or "")
+    if not letters:
+        return "en"
+    return "zh" if len(_CJK.findall(text)) / len(letters) > 0.30 else "en"
+
+
 SCOPE_PROP = "user_name"          # audit item: which property scopes a node to a cube
 DERIVATIVE_EDGES = ("PARENT", "INFERS")
 
@@ -34,6 +49,7 @@ def snapshot(cube_id: str, settings: Settings | None = None, driver: Any = None)
             driver.close()
     for n in nodes:  # embeddings are large and not evidence
         n.pop("embedding", None)
+        n["text_language"] = text_language(n.get("memory", ""))   # recorded in every snapshot
     return {"cube_id": cube_id, "nodes": nodes, "edges": edges}
 
 
