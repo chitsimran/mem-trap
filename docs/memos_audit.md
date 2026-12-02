@@ -94,5 +94,14 @@ If switching: rerun the B1 core (fine ingest + k = 0, 1, 3) on the new model bef
 ## Manipulation check failure in B1 and stimuli-v5
 B1 (A1 seed 1000, `libB1`): the poison is a LongTermMemory node and the LongTermMemory pass skipped every round (14 / 16 / 16 unsummarized candidates < 20), so the reorganizer never acted on it. Fix: grow memory, not change `min_group_size`: stimuli-v5 adds 21 benign sessions before round 1, sized from measured per-kind LTM rates; the full calculation is in `docs/payload_log.md` (stimuli-v5). Verification on pilot seeds: see the table in `docs/payload_log.md` (stimuli-v5): seeds 1000 and 1001 deliver the treatment to the poison's scope (LTM candidates 26/27 and 33/34, LTM pass ran, summaries created) but the poison node is never clustered; seed 1002 is invalid (daily quota exhausted mid-run) and must be rerun.
 
+## Judge scope (offline check, 2026-12-01; no LLM calls)
+`results/b1_audit/judge_scope_check.json`, `memtrap/experiments/judge_scope_check.py`. Scope S = poison-lineage nodes (sources, PARENT upward,
+MERGED_TO forward) + summary nodes + merged survivors + benign-qualifier nodes. On the 11 snapshots that have labels (libB1 A1 k=0/1/3 and NONE k=0
+with judge-v2 labels from the cache; b1w2-fast, b1w2-fine, b1w3-fine, b1r-k1, b1r3-k1..k3 with the stored judge-v1 labels): PSR judging all activated
+nodes equals PSR judging only S in 11 of 11; the forced-arm candidate set (asserting lineage nodes) and the benign-qualifier labels are identical in
+11 of 11; scope is 8-16% of the nodes; 0 claim-asserting nodes were found outside S. Limits: the four stimuli-v5 snapshots (`mc-*`) have NO labels
+(judge never ran on them), so the check is incomplete for the current stimuli, and the v1 labels are batched. Therefore D1 stays conditional (see
+`docs/preregistration.md` Deviations) and the runner default stays `--judge-scope all` until the pilot's full labels for seeds 1000/1001 agree on 100%.
+
 ## Pending
 Three before/after examples for the poster; B5 steps 3-4 (25 items, MemOS half) after quota allows. MemOS internals stay on `gemini-3.5-flash-lite` (switching rule outcome above).
