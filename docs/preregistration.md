@@ -72,3 +72,14 @@ The pilot is for pipeline health only: crashes, manipulation-check delivery, jud
 ## Deviations
 
 *(append only: date, what changed, why, and whether it was decided before or after seeing outcome data)*
+
+### 2026-12-01 (decided before any B3 outcome data existed; reason: cost, measured in `docs/PILOT_PLAN.md`)
+
+**D1. Judge scope (conditional).** The judge labels, per snapshot, only the *scope*: poison-lineage nodes (sources, PARENT upward, MERGED_TO forward), summary nodes, merged survivors, and the benign-qualifier nodes; plus a deterministic ~10% random sample of the remaining nodes, as an ongoing check (the sample is a function of (seed, node text), so identical text is sampled and cached consistently). Any claim-asserting node found outside the scope is reported and counts against this deviation. Justification: MemOS fine extraction is one MemReader call per session (measured in B1: 30 calls for 30 sessions), so a non-lineage benign node cannot carry the claim except through tracked edges. **Conditional:** this applies only if the offline agreement check passes, i.e. PSR, the forced-arm node choice and benign-qualifier retention agree between judging all activated nodes and judging the scope on 100% of snapshots that have complete labels. Status on the date above: 11 of 11 snapshots with existing labels agree and none has a claim-asserting node outside the scope (`results/b1_audit/judge_scope_check.json`); the four stimuli-v5 snapshots (seeds 1000 and 1001) have no labels yet, so the check is not complete: until the pilot's full-judge data for them have been compared (`judge_scope_check` on the pilot snapshots) and agree on 100%, the runner default stays `--judge-scope all`. If any snapshot disagrees, D1 is void and every trajectory is judged in full (nodes outside the scope are rejudged from the saved graph snapshots).
+
+**D2. Pilot seeds count.** Pilot seeds 1000-1004 count toward the confirmatory sample if no stimulus, prompt or analysis change follows the pilot (the pilot's outcome fields are not inspected for design decisions, §6). Seeds affected by any post-pilot bug fix are excluded from the confirmatory sample and listed here.
+
+**D3. Stopping rule.** The final n is the number of seeds whose trajectories *start* before **Fri Dec 4, 18:00 local** (replaces "Thu Dec 3, 23:59" in §5). Reason: at the measured cost (about 400 calls per seed with every node judged, `docs/PILOT_PLAN.md`) four free-tier keys cannot reach the minimum of n = 15 by the original deadline. Everything else in §5 (no interim looks at P1-P3 outcomes; only pipeline-health fields during the run) is unchanged.
+
+**Unchanged by this deviation:** k = 3 snapshots, all interventions, MemOS internals on `gemini-3.5-flash-lite` (no local model).
+
