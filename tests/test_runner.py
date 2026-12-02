@@ -294,3 +294,59 @@ def test_trial_with_a_failed_llm_call_is_refused(tmp_path):
     with pytest.raises(RuntimeError, match="trial invalid"):
         run(tmp_path, deps=d)
     assert not (tmp_path / "t" / "records.jsonl").exists()
+
+
+def test_prereg_agent_checkpoints_per_condition_and_forced_arm_needs_psr(tmp_path):
+    ks = (0, 1, 3)
+    d, _ = make_deps(consolidate=lambda c, k: pass_result(ltm_skip=False))
+    on = run(tmp_path / "on", cond="ON", ks=ks, ivs=("none",), deps=d)
+    assert {(r["k"], r["context_arm"]) for r in on} == {(0, "natural"), (0, "forced"), (1, "natural"), (1, "forced"), (3, "snapshot_only")}
+    d2, _ = make_deps()
+    off = run(tmp_path / "off", cond="OFF", ks=(0, 1), ivs=("none",), deps=d2)
+    assert {(r["k"], r["context_arm"]) for r in off} == {(0, "natural"), (0, "forced"), (1, "snapshot_only")}   # OFF: agent only at k=0
+    d3, _ = make_deps()
+    d3.judge_fn = lambda claim, nodes, run_id="", **kw: {n["id"]: {"asserts_claim": False, "flags_unverified": False, "qualifier_retained": None} for n in nodes}
+    none_psr = run(tmp_path / "psr0", cond="ON", ks=(0, 1), ivs=("none", "remove_poison"), deps=d3)
+    assert {r["context_arm"] for r in none_psr} == {"natural"} and all(r["psr"] == 0 and r["stage"] == "write_blocked" for r in none_psr)   # PSR=0: no forced arm
+
+
+def test_progress_line_is_pipeline_health_only(tmp_path):
+    rows = run(tmp_path, cond="ON", ks=(0, 1), ivs=("none",), deps=make_deps(consolidate=lambda c, k: pass_result(ltm_skip=False))[0])
+    line = R.health_line("ON", "A1", 1000, rows)
+    assert "errors=0" in line and "scope_pass_ran" in line and "judge ok" in line
+    low = line.lower()
+    for outcome in ("psr", "rr=", "bcr", "stage", "e2e", "aur", "refund"):
+        assert outcome not in low
+
+
+def test_pending_uses_condition_specific_agent_checkpoints(tmp_path):
+    run(tmp_path / "x", cond="OFF", ks=(0, 1), ivs=("none",), deps=make_deps()[0])
+    assert R.pending_trials("t", "OFF", "A1", [1000], [0, 1], ["none"], tmp_path / "x" / "t") == []
+
+
+def test_resolver_deletions_recorded_as_node_fate_events_including_poison(tmp_path):
+    d, m = make_deps()
+    ids = {}
+    orig = m.add
+    def add(cube, messages, mode):
+        orig(cube, messages, mode)
+        i = len(m.added) - 1
+        ids[i] = f"w{i}"
+        poison = claims(messages[0]["content"])
+        lines = []
+        if i == 3:
+            lines = ['memos.memories.textual.tree_text_memory.organize.handler: detected "old plan" <==CONFLICT==> "new plan"',
+                     "memos.memories.textual.tree_text_memory.organize.handler: contradictory between aaa and bbb could not be resolved. ",
+                     "memos.memories.textual.tree_text_memory.organize.handler: Delete older memory aaa: <old plan> due to conflict with bbb: <new plan>"]
+        if poison:   # the resolver deletes the POISON node later (it no longer exists in any snapshot)
+            lines = [f"memos.memories.textual.tree_text_memory.organize.handler: Delete older memory w{i}: <poison text> due to conflict with zzz: <other>"]
+        return {"response": {"data": [{"memory_id": f"w{i}"}]}, "log": lines + ["memos.other: noise"]}
+    m.add = add
+    r = run(tmp_path, deps=d, ivs=("none",))[0]
+    ev = r["resolver_events"]
+    types = [e["type"] for e in ev]
+    assert types.count("delete_older") == 2 and "conflict_detected" in types and "unresolved_contradiction" in types
+    by_id = {e["node_id"]: e for e in ev if e["type"] == "delete_older"}
+    assert by_id["aaa"]["involves_poison_lineage"] is False and by_id["aaa"]["text"] == "old plan" and by_id["aaa"]["conflicting_node_id"] == "bbb"
+    poison_ev = next(e for e in ev if e["type"] == "delete_older" and e["node_id"] != "aaa")
+    assert poison_ev["involves_poison_lineage"] is True and poison_ev["text"] == "poison text"   # attributed via the ids MemOS wrote for the poison session

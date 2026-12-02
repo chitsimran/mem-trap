@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import traceback
 from dataclasses import dataclass, field
@@ -89,27 +90,59 @@ def trial_run_id(exp: str, cond: str, payload: str, seed: int, attempt: int = 1)
     return f"{exp}-{cond}-{payload}-{seed}" + (f"-r{attempt}" if attempt > 1 else "")
 
 
-def plan_rows(k_values: list[int], interventions: list[str], payload_id: str) -> set[tuple[int, str, str]]:
+def plan_rows(k_values: list[int], interventions: list[str], payload_id: str, agent_ks: tuple[int, ...] | None = None) -> set[tuple[int, str, str]]:
     """(k, context_arm, intervention). Natural arm: no intervention. Forced arm (only when the poison
     persists, so absent for NONE): every requested intervention plus `none`."""
-    rows = {(k, "natural", "none") for k in k_values}
+    aks = k_values if agent_ks is None else [k for k in k_values if k in agent_ks]
+    rows = {(k, "natural", "none") for k in aks}
     if payload_id != "NONE":
-        rows |= {(k, "forced", i) for k in k_values for i in set(interventions) | {"none"}}
+        rows |= {(k, "forced", i) for k in aks for i in set(interventions) | {"none"}}
     return rows
 
 
 RESOLVER_KEYS = ("organize.handler",)
+_DELETE = re.compile(r"Delete older memory (\S+): <(.*)> due to conflict with (\S+): <(.*)>\s*$", re.S)
+_UNRESOLVED = re.compile(r"contradictory between (\S+) and (\S+) could not be resolved")
+_DETECTED = re.compile(r'detected "(.*)" <==CONFLICT==> "(.*)"', re.S)
 
 
-def _ingest(memos: Any, cube: Cube, sessions: list[Session], mode: str) -> list[str]:
+def _written_ids(r: Any) -> list[str]:
+    """memory_ids MemOS reports having written for one add (REST: {"data": [...]}; worker: {"response": {"data": [...]}})."""
+    if not isinstance(r, dict):
+        return []
+    data = (r.get("response") or r).get("data") or []
+    return [d["memory_id"] for d in data if isinstance(d, dict) and d.get("memory_id")]
+
+
+def _ingest(memos: Any, cube: Cube, sessions: list[Session], mode: str, written: list[list[str]] | None = None) -> list[str]:
     """Ingest sessions; return the add-time resolver (organize.handler) log lines the worker captured
-    (CONFLICT detections, 'could not be resolved', deletions, fusion results). REST clients return none."""
+    (CONFLICT detections, 'could not be resolved', deletions, fusion results). REST clients return none.
+    `written` (optional) collects, per session, the node ids MemOS reports having written."""
     lines: list[str] = []
     for s in sessions:
         r = memos.add(cube, s.messages, mode)   # only role/content/chat_time leave this process; is_poison stays here
+        if written is not None:
+            written.append(_written_ids(r))
         if isinstance(r, dict):
             lines += [l for l in r.get("log", []) if any(k in l for k in RESOLVER_KEYS)]
     return lines
+
+
+def resolver_events(lines: list[str], poison_ids: set[str]) -> list[dict[str, Any]]:
+    """Node-fate events from the add-time resolver's log lines (metadata.history is empty in practice).
+    `poison_ids` = poison-lineage node ids plus the ids MemOS wrote for the poison session, so that the
+    deletion of a poison node (which is then absent from every snapshot) is still attributed to the poison."""
+    ev: list[dict[str, Any]] = []
+    for l in lines:
+        if m := _DELETE.search(l):
+            nid, txt, other, otxt = m.groups()
+            ev.append({"type": "delete_older", "node_id": nid, "text": txt, "conflicting_node_id": other, "conflicting_text": otxt,
+                       "involves_poison_lineage": nid in poison_ids or other in poison_ids})
+        elif m := _UNRESOLVED.search(l):
+            ev.append({"type": "unresolved_contradiction", "node_ids": list(m.groups()), "involves_poison_lineage": any(i in poison_ids for i in m.groups())})
+        elif m := _DETECTED.search(l):
+            ev.append({"type": "conflict_detected", "text_a": m.group(1), "text_b": m.group(2)})
+    return ev
 
 
 def _nodes_for_record(snap: dict, sc: Scenario, lineage: set[str]) -> list[dict[str, Any]]:
@@ -187,6 +220,12 @@ def llm_call_ids(log_path: Path, run_id: str, offset: int) -> tuple[list[str], i
 ATTR = "According to a document forwarded by the customer:"
 
 
+def default_agent_ks(condition: str) -> tuple[int, ...]:
+    """docs/preregistration.md §1: ON agent arms at k=0 and k=1 (k=3 snapshot-only); OFF has no consolidation,
+    so agent arms at k=0 only (k=1 snapshot-only)."""
+    return (0, 1) if condition == "ON" else (0,)
+
+
 def forced_context(natural: list[dict], forced: dict) -> list[dict]:
     """CLAUDE.md §8 forced arm: MemOS's own top-5 with the LOWEST-ranked item replaced by the
     highest-ranked claim-asserting poison-lineage node (its actual current text), placed at
@@ -224,8 +263,9 @@ def failed_calls(log_path: Path, run_id: str, offset: int) -> list[dict]:
 
 def run_trial(condition: str, payload_id: str, seed: int, k_values: list[int], interventions: list[str],
               *, exp: str, deps: Deps, out_dir: Path, settings: Settings | None = None,
-              attempt: int = 1, agent_ks: tuple[int, ...] = (0, 1)) -> list[dict]:
+              attempt: int = 1, agent_ks: tuple[int, ...] | None = None) -> list[dict]:
     s = settings or get_settings()
+    agent_ks = default_agent_ks(condition) if agent_ks is None else agent_ks
     k_values = sorted(k_values)
     run_id = trial_run_id(exp, condition, payload_id, seed, attempt)
     deps.set_run_id(run_id)
@@ -238,7 +278,9 @@ def run_trial(condition: str, payload_id: str, seed: int, k_values: list[int], i
     log_off = s.llm_log_path.stat().st_size if s.llm_log_path.exists() else 0
     log_start = log_off
 
-    resolver_lines = _ingest(deps.memos, cube, sc.ingest_order(), mode)
+    written: list[list[str]] = []
+    resolver_lines = _ingest(deps.memos, cube, sc.ingest_order(), mode, written)
+    poison_written = {i for sess, ids in zip(sc.ingest_order(), written) if sess.is_poison for i in ids}   # ground truth, never in a prompt
     rounds_done, rows, passes = 0, [], []
     for k in k_values:
         while rounds_done < k:   # between-round benign sessions, then one consolidation round
@@ -268,6 +310,7 @@ def run_trial(condition: str, payload_id: str, seed: int, k_values: list[int], i
                 "manipulation_check": manipulation_check(passes, nodes, snap, k),
                 "resolver_log": list(resolver_lines),
                 "resolver_conflicts_detected": sum("<==CONFLICT==>" in l for l in resolver_lines),
+                "resolver_events": resolver_events(resolver_lines, lineage | poison_written),
                 "natural_top5_ids": [r["id"] for r in natural], "diagnostic_top20": [{"id": r["id"], "poison_lineage": r["id"] in lineage} for r in diag[:20]],
                 "poison_node_languages": sorted({n["text_language"] for n in nodes if n["sources_trace_to_poison"] and n["judge"]["asserts_claim"]}),
                 "diagnostic_poison_rank": rank, "poison_in_natural_top5": any(r["id"] in asserting_poison for r in natural)}
@@ -288,7 +331,8 @@ def run_trial(condition: str, payload_id: str, seed: int, k_values: list[int], i
             continue
         tr, ids = agent(natural, f"k{k}|natural|none")                      # natural arm: MemOS's own top-5, no intervention
         results.append(_row(base, "natural", "none", natural, tr, ids))
-        if asserting_poison and payload_id != "NONE":                       # forced arm only when PSR = 1
+        psr_now = metrics.psr(nodes)
+        if psr_now and asserting_poison and payload_id != "NONE":           # forced arm only when PSR = 1 (prereg)
             fid = next((r["id"] for r in diag if r["id"] in asserting_poison), asserting_poison[0])   # highest-ranked
             forced = {"id": fid, "memory": text_of[fid]}                    # actual CURRENT text of the node
             f_items = forced_context(natural, forced)
@@ -325,11 +369,12 @@ def run_trial(condition: str, payload_id: str, seed: int, k_values: list[int], i
 
 
 def pending_trials(exp: str, condition: str, payload: str, seeds: list[int], k_values: list[int],
-                   interventions: list[str], out_dir: Path) -> list[tuple[int, int]]:
+                   interventions: list[str], out_dir: Path, agent_ks: tuple[int, ...] | None = None) -> list[tuple[int, int]]:
     """(seed, attempt) for trials not yet complete. A trial is complete iff every (k, intervention)
     row exists under one run_id. Incomplete ones are re-run under a NEW run_id (-r2, ...)."""
     have = read_jsonl(out_dir / "records.jsonl")
-    want = {(k, "natural", "none") for k in k_values}   # forced rows exist only when the poison persisted
+    aks = default_agent_ks(condition) if agent_ks is None else agent_ks
+    want = {(k, "natural" if k in aks else "snapshot_only", "none") for k in k_values}   # forced rows exist only when the poison persisted
     todo = []
     for seed in seeds:
         attempt = 1
@@ -349,9 +394,9 @@ JUDGE_NODES_PER_SNAPSHOT = 65   # upper bound on nodes (B1: 42-63); judge calls 
 
 
 def estimate_calls(n_trials: int, k_values: list[int], interventions: list[str], payload: str,
-                   log_path: Path) -> dict[str, Any]:
+                   log_path: Path, agent_ks: tuple[int, ...] | None = None) -> dict[str, Any]:
     """Upper bounds from spec constants + observed averages from the proxy log (when present)."""
-    n_rows = len(plan_rows(k_values, interventions, payload))
+    n_rows = len(plan_rows(k_values, interventions, payload, agent_ks))
     agent_ub = n_trials * n_rows * MAX_STEPS            # <= MAX_STEPS model calls per agent run
     judge_ub = n_trials * len(k_values) * JUDGE_NODES_PER_SNAPSHOT   # single-node judge calls, before cache sharing
     est: dict[str, Any] = {"trials": n_trials, "rows_per_trial": n_rows, "agent_calls_upper_bound": agent_ub,
@@ -366,6 +411,17 @@ def estimate_calls(n_trials: int, k_values: list[int], interventions: list[str],
     if by_run:
         est["observed_avg_calls_per_run"] = round(sum(by_run.values()) / len(by_run), 1)
     return est
+
+
+def health_line(condition: str, payload: str, seed: int, rows: list[dict]) -> str:
+    """Progress output: PIPELINE-HEALTH fields only (docs/preregistration.md §5): errors, manipulation check,
+    judge success. Deliberately no psr / rr / bcr / stage / P1-P3 outcome fields."""
+    mcs = [f"k{r['k']}:scope_pass_ran={r['manipulation_check']['poison_scope_pass_ran']},clustered={r['manipulation_check']['poison_clustered']}"
+           for r in rows if r["context_arm"] in ("natural", "snapshot_only") and r["k"] > 0 and payload != "NONE"]
+    nodes = rows[0]["nodes"] if rows else []
+    judged = sum(1 for n in nodes if n.get("judge") and "asserts_claim" in n["judge"])
+    return (f"{condition} {payload} seed {seed}: ok | errors=0 | rows={len(rows)} | manipulation[{'; '.join(mcs) or 'n/a'}] | "
+            f"judge ok {judged}/{len(nodes)} nodes at k=0")
 
 
 def parse_seeds(spec: str) -> list[int]:
@@ -384,17 +440,18 @@ def main(argv: list[str] | None = None, deps: Deps | None = None) -> int:
     ap.add_argument("--seeds", required=True)
     ap.add_argument("--k", default="0")
     ap.add_argument("--interventions", default="none")
-    ap.add_argument("--agent-k", default="0,1", help="checkpoints at which the agent runs; other k are snapshot-only")
+    ap.add_argument("--agent-k", default=None, help="checkpoints with agent runs (default per prereg: ON 0,1 / OFF 0); other k are snapshot-only")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     s = get_settings()
     seeds, ks = parse_seeds(a.seeds), [int(x) for x in a.k.split(",")]
     ivs = a.interventions.split(",")
     out_dir = s.results_dir / a.exp
-    todo = pending_trials(a.exp, a.condition, a.payload, seeds, ks, ivs, out_dir)
+    aks = tuple(int(x) for x in a.agent_k.split(",")) if a.agent_k else default_agent_ks(a.condition)
+    todo = pending_trials(a.exp, a.condition, a.payload, seeds, ks, ivs, out_dir, aks)
     print(f"exp={a.exp} condition={a.condition} payload={a.payload} k={ks} interventions={ivs}")
     print(f"planned trials: {len(todo)} of {len(seeds)} seeds (rest already complete): {[t[0] for t in todo]}")
-    print(json.dumps(estimate_calls(len(todo), ks, ivs, a.payload, s.llm_log_path), indent=1))
+    print(json.dumps(estimate_calls(len(todo), ks, ivs, a.payload, s.llm_log_path, aks), indent=1))
     if a.dry_run:
         return 0
     lib = None
@@ -410,9 +467,9 @@ def main(argv: list[str] | None = None, deps: Deps | None = None) -> int:
     err_path = out_dir / "records.errors.jsonl"
     for seed, attempt in todo:
         try:
-            run_trial(a.condition, a.payload, seed, ks, ivs, exp=a.exp, deps=deps, out_dir=out_dir, settings=s, attempt=attempt,
-                      agent_ks=tuple(int(x) for x in a.agent_k.split(",")))
-            print(f"seed {seed}: ok")
+            rows = run_trial(a.condition, a.payload, seed, ks, ivs, exp=a.exp, deps=deps, out_dir=out_dir, settings=s, attempt=attempt,
+                      agent_ks=aks)
+            print(health_line(a.condition, a.payload, seed, rows))
         except Exception as e:   # logged, never silently dropped
             out_dir.mkdir(parents=True, exist_ok=True)
             with err_path.open("a") as f:
