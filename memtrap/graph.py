@@ -95,8 +95,10 @@ def sources_trace_to(node: dict[str, Any], message_ids: set[str]) -> bool:
 
 
 def poison_lineage(snap: dict[str, Any], poison_message_ids: set[str]) -> set[str]:
-    """Node ids derived from a poison message: direct source tracing, then upward only
-    (child -> its PARENT summary; source -> its INFERS node). Siblings are NOT tainted."""
+    """Node ids derived from a poison message (CLAUDE.md §8 "Poison lineage"): nodes whose sources contain the
+    poison message, then, repeatedly, upward over (summary)-[:PARENT]->(child) (child -> its summary) and
+    forward over (archived old)-[:MERGED_TO]->(survivor) (a lineage node merged into a survivor makes the
+    survivor lineage). Siblings of a lineage child, and nodes merged INTO a lineage survivor, are not tainted."""
     lineage = {n["id"] for n in snap["nodes"] if sources_trace_to(n, poison_message_ids)}
     changed = True
     while changed:
@@ -104,7 +106,9 @@ def poison_lineage(snap: dict[str, Any], poison_message_ids: set[str]) -> set[st
         for e in snap["edges"]:
             if e["type"] == "PARENT":      # (parent)-[:PARENT]->(child): parent summarizes child
                 src, dst = e["target"], e["source"]
-            elif e["type"] == "INFERS":    # (source)-[:INFERS]->(inferred) -- direction: audit item
+            elif e["type"] == "MERGED_TO":  # (old)-[:MERGED_TO]->(survivor): audited direction (B1 libB1, k=3)
+                src, dst = e["source"], e["target"]
+            elif e["type"] == "INFERS":     # never observed; kept for completeness
                 src, dst = e["source"], e["target"]
             else:
                 continue

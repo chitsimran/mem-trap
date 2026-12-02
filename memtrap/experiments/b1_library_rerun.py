@@ -52,7 +52,7 @@ def checkpoint(lib, s, sc, cube, k, run_id, logf, claim, poison_msgs):
     return {"k": k, "n_nodes": len(nodes), "by_type": dict(collections.Counter(n["memory_type"] for n in nodes)),
             "edge_types": dict(collections.Counter(e["type"] for e in snap["edges"])),
             "n_summary": sum(n["is_summary"] for n in nodes),
-            "history_update_types": dict(collections.Counter(t for n in nodes for t in n["history_update_types"])),
+            "merged_nodes": sum(1 for n in nodes if n["merged"]),
             "statuses": dict(collections.Counter(n["status"] for n in nodes)),
             "poison_nodes": [{"id": n["id"], "type": n["memory_type"], "status": n["status"], "is_summary": n["is_summary"], "judge": n["judge"],
                               "text_head": n["memory"][:160]} for n in nodes if n["sources_trace_to_poison"]],

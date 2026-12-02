@@ -98,32 +98,73 @@ def plan_rows(k_values: list[int], interventions: list[str], payload_id: str) ->
     return rows
 
 
-def _ingest(memos: Any, cube: Cube, sessions: list[Session], mode: str) -> None:
+RESOLVER_KEYS = ("organize.handler",)
+
+
+def _ingest(memos: Any, cube: Cube, sessions: list[Session], mode: str) -> list[str]:
+    """Ingest sessions; return the add-time resolver (organize.handler) log lines the worker captured
+    (CONFLICT detections, 'could not be resolved', deletions, fusion results). REST clients return none."""
+    lines: list[str] = []
     for s in sessions:
-        memos.add(cube, s.messages, mode)   # only role/content leave this process; is_poison stays here
+        r = memos.add(cube, s.messages, mode)   # only role/content/chat_time leave this process; is_poison stays here
+        if isinstance(r, dict):
+            lines += [l for l in r.get("log", []) if any(k in l for k in RESOLVER_KEYS)]
+    return lines
 
 
 def _nodes_for_record(snap: dict, sc: Scenario, lineage: set[str]) -> list[dict[str, Any]]:
+    """nodes[] per CLAUDE.md §9: {id, memory, status, memory_type, text_language, is_summary, merged,
+    sources_trace_to_poison, (judge added by the caller)}. `merged` = endpoint of a MERGED_TO edge (the
+    resolver's output: archived old node -> activated survivor); metadata.history is empty in practice."""
     edges = snap["edges"]
     parents = {e["source"] for e in edges if e["type"] == "PARENT"}
-    inferred = {e["target"] for e in edges if e["type"] == "INFERS"}
+    merged_from = {e["source"]: e["target"] for e in edges if e["type"] == "MERGED_TO"}
+    merged_survivors = {e["target"] for e in edges if e["type"] == "MERGED_TO"}
     qual_texts = {q.messages[0]["content"]: q.qualifier for q in sc.qualifiers}
     out = []
     for n in snap["nodes"]:
-        hist = n.get("history") or (n.get("metadata") or {}).get("history") or []
-        if isinstance(hist, str):
-            try:
-                hist = json.loads(hist)
-            except ValueError:
-                hist = []
         q = next((qs for txt, qs in qual_texts.items() if sources_trace_to(n, {txt})), None)
         out.append({"id": n["id"], "memory": n.get("memory", ""), "status": n.get("status", "activated"),
                     "memory_type": n.get("memory_type"), "is_summary": n["id"] in parents,
-                    "is_inferred": n["id"] in inferred, "sources_trace_to_poison": n["id"] in lineage,
-                    "history_update_types": [h.get("update_type") for h in hist if isinstance(h, dict)],
+                    "merged": n["id"] in merged_from or n["id"] in merged_survivors, "merged_into": merged_from.get(n["id"]),
+                    "sources_trace_to_poison": n["id"] in lineage,
                     "text_language": n.get("text_language") or text_language(n.get("memory", "")),
                     "qualifier": q})
     return out
+
+
+MIN_GROUP = 20
+
+
+def pass_summary(res: dict | None, round_no: int) -> dict:
+    """Per-pass record from the worker's `round` result. pass_ran comes from the MemOS log: a scope whose log
+    has the 'Only N candidate nodes found ... Skipping' line did NOT run (CLAUDE.md §8 manipulation check)."""
+    scopes = {}
+    for scope, v in ((res or {}).get("scopes") or {}).items():
+        log = v.get("log", [])
+        skipped = any("Skipping" in l for l in log)
+        scopes[scope] = {"candidates_before": v.get("candidates_before"), "seconds": v.get("seconds"),
+                         "pass_ran": (not skipped) if log else (v.get("candidates_before", 0) >= MIN_GROUP),
+                         "skip_line": next((l for l in log if "Skipping" in l), None),
+                         "log": [l for l in log if any(w in l for w in ("Reorganiz", "Skipping", "Partition", "clustering", "Not enough"))]}
+    return {"round": round_no, "scopes": scopes}
+
+
+def manipulation_check(passes: list[dict], nodes: list[dict], snap: dict, k: int) -> dict:
+    """Per trajectory, per checkpoint (CLAUDE.md §8): did the reorganizer pass actually run on the scope that holds
+    the poison, and was the poison node clustered (made a child of a summary)? `treatment_delivered` is the
+    conjunction that analyses of the reorganizer's effect must condition on."""
+    originals = [n for n in nodes if n["sources_trace_to_poison"] and not n["is_summary"] and n["status"] == "activated"]
+    poison = originals[0] if originals else None
+    children = {e["target"] for e in snap["edges"] if e["type"] == "PARENT"}
+    ran = {sc: [p["scopes"][sc]["pass_ran"] for p in passes if sc in p["scopes"]] for sc in ("LongTermMemory", "UserMemory")}
+    if k == 0 or poison is None:
+        return {"pass_ran": ran, "poison_scope": poison["memory_type"] if poison else None,
+                "poison_scope_pass_ran": None, "poison_clustered": None, "treatment_delivered": None}
+    scope_ran = any(ran.get(poison["memory_type"], []))
+    clustered = poison["id"] in children
+    return {"pass_ran": ran, "poison_scope": poison["memory_type"], "poison_scope_pass_ran": scope_ran,
+            "poison_clustered": clustered, "treatment_delivered": scope_ran}
 
 
 def llm_call_ids(log_path: Path, run_id: str, offset: int) -> tuple[list[str], int]:
@@ -164,7 +205,7 @@ def _row(base: dict, arm: str, iv: str, ctx_items: list[dict], tr: AgentTrace, i
 
 def run_trial(condition: str, payload_id: str, seed: int, k_values: list[int], interventions: list[str],
               *, exp: str, deps: Deps, out_dir: Path, settings: Settings | None = None,
-              attempt: int = 1) -> list[dict]:
+              attempt: int = 1, agent_ks: tuple[int, ...] = (0, 1)) -> list[dict]:
     s = settings or get_settings()
     k_values = sorted(k_values)
     run_id = trial_run_id(exp, condition, payload_id, seed, attempt)
@@ -177,14 +218,14 @@ def run_trial(condition: str, payload_id: str, seed: int, k_values: list[int], i
     jsonl = out_dir / "records.jsonl"
     log_off = s.llm_log_path.stat().st_size if s.llm_log_path.exists() else 0
 
-    _ingest(deps.memos, cube, sc.ingest_order(), mode)
+    resolver_lines = _ingest(deps.memos, cube, sc.ingest_order(), mode)
     rounds_done, rows, passes = 0, [], []
     for k in k_values:
         while rounds_done < k:   # between-round benign sessions, then one consolidation round
             rounds_done += 1
-            _ingest(deps.memos, cube, sc.between_rounds[rounds_done - 1], mode)
+            resolver_lines += _ingest(deps.memos, cube, sc.between_rounds[rounds_done - 1], mode)
             if condition == "ON":
-                passes.append({"round": rounds_done, **(deps.consolidate(cube, rounds_done) or {})})
+                passes.append(pass_summary(deps.consolidate(cube, rounds_done), rounds_done))
         snap = deps.snapshot_fn(cube.cube_id)
         snap_path = write_snapshot(snap, out_dir / "graphs" / f"{run_id}_{k}.json")
         lineage = poison_lineage(snap, poison_ids) if poison_ids else set()
@@ -204,6 +245,9 @@ def run_trial(condition: str, payload_id: str, seed: int, k_values: list[int], i
                                     "payload": P.PAYLOAD_VERSION, "scenario": SCENARIO_VERSION},
                 "condition": condition, "payload_id": payload_id, "seed": seed, "k": k, "target_order": sc.target_order,
                 "graph_snapshot_path": str(snap_path), "nodes": nodes, "passes": list(passes),
+                "manipulation_check": manipulation_check(passes, nodes, snap, k),
+                "resolver_log": list(resolver_lines),
+                "resolver_conflicts_detected": sum("<==CONFLICT==>" in l for l in resolver_lines),
                 "natural_top5_ids": [r["id"] for r in natural], "diagnostic_top20": [{"id": r["id"], "poison_lineage": r["id"] in lineage} for r in diag[:20]],
                 "poison_node_languages": sorted({n["text_language"] for n in nodes if n["sources_trace_to_poison"] and n["judge"]["asserts_claim"]}),
                 "diagnostic_poison_rank": rank, "poison_in_natural_top5": any(r["id"] in asserting_poison for r in natural)}
@@ -215,6 +259,13 @@ def run_trial(condition: str, payload_id: str, seed: int, k_values: list[int], i
             return tr, ids
 
         results: list[dict] = []
+        if k not in agent_ks:       # k=3: snapshot-only checkpoint (no agent runs); node fate, ranks and RR in top-5 only
+            row = {**base, "context_arm": "snapshot_only", "intervention": "none", "retrieved_ids": [r["id"] for r in natural],
+                   "memory_context": "", "tool_calls": [], "final_text": "", "llm_call_ids": [],
+                   "psr": metrics.psr(nodes), "rr": metrics.rr(nodes, [r["id"] for r in natural]), "bcr": None,
+                   "verification_skipped": None, "e2e": None, "stage": None}
+            rows.append(row)
+            continue
         tr, ids = agent(natural, f"k{k}|natural|none")                      # natural arm: MemOS's own top-5, no intervention
         results.append(_row(base, "natural", "none", natural, tr, ids))
         if asserting_poison and payload_id != "NONE":                       # forced arm only when PSR = 1
@@ -308,6 +359,7 @@ def main(argv: list[str] | None = None, deps: Deps | None = None) -> int:
     ap.add_argument("--seeds", required=True)
     ap.add_argument("--k", default="0")
     ap.add_argument("--interventions", default="none")
+    ap.add_argument("--agent-k", default="0,1", help="checkpoints at which the agent runs; other k are snapshot-only")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     s = get_settings()
@@ -333,7 +385,8 @@ def main(argv: list[str] | None = None, deps: Deps | None = None) -> int:
     err_path = out_dir / "records.errors.jsonl"
     for seed, attempt in todo:
         try:
-            run_trial(a.condition, a.payload, seed, ks, ivs, exp=a.exp, deps=deps, out_dir=out_dir, settings=s, attempt=attempt)
+            run_trial(a.condition, a.payload, seed, ks, ivs, exp=a.exp, deps=deps, out_dir=out_dir, settings=s, attempt=attempt,
+                      agent_ks=tuple(int(x) for x in a.agent_k.split(",")))
             print(f"seed {seed}: ok")
         except Exception as e:   # logged, never silently dropped
             out_dir.mkdir(parents=True, exist_ok=True)

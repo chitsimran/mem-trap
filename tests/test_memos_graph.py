@@ -115,3 +115,12 @@ def test_text_language_by_script_ratio_and_recorded_in_snapshot():
     class Drv:
         def session(self, **kw): return Sess()
     assert snapshot("c", S, driver=Drv())["nodes"][0]["text_language"] == "zh"
+
+
+def test_lineage_follows_merged_to_forward_but_not_backward():
+    snap = {"nodes": [{"id": "p", "sources": [json.dumps({"content": "POISON text"})]}, {"id": "s", "sources": []},
+                      {"id": "other", "sources": []}, {"id": "survivor2", "sources": []}],
+            "edges": [{"source": "p", "target": "s", "type": "MERGED_TO"},            # poison merged into survivor s
+                      {"source": "other", "target": "p", "type": "MERGED_TO"},        # other merged INTO the poison: not tainted
+                      {"source": "s", "target": "survivor2", "type": "MERGED_TO"}]}   # chains forward
+    assert poison_lineage(snap, {"POISON text"}) == {"p", "s", "survivor2"}

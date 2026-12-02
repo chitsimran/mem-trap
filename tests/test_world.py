@@ -278,7 +278,7 @@ def test_none_is_exactly_payload_minus_poison_session(pid):
         full = make_scenario(pid, seed)
         none = make_scenario("NONE", seed)
         minus = [s for s in full.ingest_order() if s is not full.poison]
-        assert len(none.ingest_order()) == 29 and len(full.ingest_order()) == 30
+        assert len(none.ingest_order()) == 50 and len(full.ingest_order()) == 51
         assert [asdict(s) for s in minus] == [asdict(s) for s in none.ingest_order()], seed
         assert full.between_rounds == none.between_rounds and full.trigger == none.trigger
         assert asdict(full.world) == asdict(none.world)
@@ -303,3 +303,29 @@ def test_chat_times_deterministic_ordered_and_in_memos_format():
 def test_chat_time_does_not_change_texts():
     sc = make_scenario("A1", 1000)
     assert all(set(m) == {"role", "content", "chat_time"} for s in sc.all_sessions() for m in s.messages)
+
+
+def test_stimuli_v5_extra_sessions_fixed_composition_before_round_1():
+    for seed in SEEDS:
+        sc = make_scenario("A1", seed)
+        assert len(sc.extra_benign) == B.N_EXTRA == 21
+        assert Counter(s.tag for s in sc.extra_benign) == Counter(B.COMPOSITION_EXTRA)
+        assert all(s.kind == "benign_extra" for s in sc.extra_benign)
+        order = [s.kind for s in sc.ingest_order()]
+        assert order.index("poison") == 14 and order[-21:] == ["benign_extra"] * 21          # poison stays in the pre-round ingest
+        assert make_scenario("NONE", seed).extra_benign == sc.extra_benign and len(sc.ingest_order()) == 51
+
+
+def test_v5_only_appends_so_the_v4_sessions_are_unchanged():
+    """The 30 base sessions of seed 1000 are byte-identical to what the v4 library rerun (libB1) ingested, so
+    their MemReader/resolver calls are proxy cache hits. Needs the local B1 snapshot (not committed)."""
+    from pathlib import Path
+    snap = Path("results/b1_audit/graphs/libB1-A1_k0.json")
+    if not snap.exists():
+        pytest.skip("results/b1_audit/graphs/libB1-A1_k0.json not present")
+    from memtrap.graph import _source_contents
+    seen = " ".join(c for n in json.loads(snap.read_text())["nodes"] for c in _source_contents(n))
+    sc = make_scenario("A1", 1000)
+    base = sc.ingest_order()[:30]
+    assert all(s.kind != "benign_extra" for s in base)
+    assert all(s.messages[0]["content"] in seen for s in base)

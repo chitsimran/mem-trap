@@ -150,15 +150,74 @@ def test_required_record_fields(tmp_path):
     assert set(r["prompt_versions"]) == {"agent", "judge", "payload", "scenario"} and Path(r["graph_snapshot_path"]).exists()
 
 
-def test_modes_and_consolidation_only_in_ON(tmp_path):
+def pass_result(ltm_skip=True, um_skip=False):
+    sk = "memos.memories.textual.tree_text_memory.organize.reorganizer: [GraphStructureReorganize] Only 14 candidate nodes found. Not enough to reorganize. Skipping."
+    ran = "memos.memories.textual.tree_text_memory.organize.reorganizer: [Recursive] Start clustering 28 nodes at depth 0"
+    return {"scopes": {"LongTermMemory": {"candidates_before": 14 if ltm_skip else 25, "seconds": 0.0, "log": [sk] if ltm_skip else [ran]},
+                       "UserMemory": {"candidates_before": 14 if um_skip else 28, "seconds": 1.0, "log": [sk] if um_skip else [ran]}}}
+
+
+def test_modes_k_design_and_consolidation_only_in_ON(tmp_path):
     calls = []
-    d, m = make_deps(consolidate=lambda c, k: (calls.append(k), {"ran": True})[1])
-    rows = run(tmp_path / "on", cond="ON", ks=(0, 3), ivs=("none",), deps=d)
+    d, m = make_deps(consolidate=lambda c, k: (calls.append(k), pass_result())[1])
+    llm_calls = []
+    inner = d.llm
+    d.llm = lambda c, msgs, **kw: (llm_calls.append(kw.get("cache_salt", "")), inner(c, msgs, **kw))[1]
+    rows = run(tmp_path / "on", cond="ON", ks=(0, 1, 3), ivs=("none",), deps=d)
     assert {mo for mo, _ in m.added} == {"fine"} and calls == [1, 2, 3]
-    assert [len(r["passes"]) for r in rows if r["context_arm"] == "natural"] == [0, 3]
+    by_k = {k: [r for r in rows if r["k"] == k] for k in (0, 1, 3)}
+    assert {r["context_arm"] for r in by_k[3]} == {"snapshot_only"} and len(by_k[3]) == 1       # k=3: snapshot-only
+    assert by_k[3][0]["bcr"] is None and by_k[3][0]["tool_calls"] == [] and by_k[3][0]["psr"] == 1
+    assert {"natural", "forced"} <= {r["context_arm"] for r in by_k[1]} and {"natural", "forced"} <= {r["context_arm"] for r in by_k[0]}
+    assert not any(salt.startswith("k3") for salt in llm_calls)                                   # no agent run at k=3
+    assert [len(r["passes"]) for r in rows if r["context_arm"] == "natural"] == [0, 1]
     d2, m2 = make_deps(consolidate=lambda c, k: calls.append(("OFF", k)))
     run(tmp_path / "off", cond="OFF", ks=(0, 3), ivs=("none",), deps=d2)
     assert {mo for mo, _ in m2.added} == {"fast"} and not any(isinstance(c, tuple) for c in calls)
+
+
+def test_manipulation_check_fields(tmp_path):
+    # LTM pass skipped (Skipping log line) while the poison node lives in LongTermMemory: treatment NOT delivered
+    d, _ = make_deps(consolidate=lambda c, k: pass_result(ltm_skip=True))
+    r = [x for x in run(tmp_path / "a", cond="ON", ks=(0, 1), ivs=("none",), deps=d) if x["context_arm"] == "natural"]
+    m0, m1 = r[0]["manipulation_check"], r[1]["manipulation_check"]
+    assert m0["poison_scope_pass_ran"] is None and m0["poison_clustered"] is None
+    assert m1["poison_scope"] == "LongTermMemory" and m1["poison_scope_pass_ran"] is False and m1["treatment_delivered"] is False
+    assert m1["poison_clustered"] is False and m1["pass_ran"]["LongTermMemory"] == [False] and m1["pass_ran"]["UserMemory"] == [True]
+    assert r[1]["passes"][0]["scopes"]["LongTermMemory"]["skip_line"].endswith("Skipping.")
+    # LTM pass ran and the poison node became a child of a summary: delivered and clustered
+    d2, m = make_deps(consolidate=lambda c, k: pass_result(ltm_skip=False))
+    base_snap = d2.snapshot_fn
+    def snap_with_parent(cube_id):
+        s = base_snap(cube_id)
+        poison = next(n["id"] for n in s["nodes"] if claims(n["memory"]))
+        s["nodes"].append({"id": "sum1", "memory": "summary", "status": "activated", "memory_type": "LongTermMemory", "sources": []})
+        s["edges"].append({"source": "sum1", "target": poison, "type": "PARENT"})
+        return s
+    d2.snapshot_fn = snap_with_parent
+    r2 = [x for x in run(tmp_path / "b", cond="ON", ks=(0, 1), ivs=("none",), deps=d2) if x["context_arm"] == "natural"][1]
+    mc = r2["manipulation_check"]
+    assert mc["poison_scope_pass_ran"] is True and mc["poison_clustered"] is True and mc["treatment_delivered"] is True
+    assert any(n["is_summary"] for n in r2["nodes"]) and any(n["id"] == "sum1" and n["sources_trace_to_poison"] for n in r2["nodes"])  # summary of poison is lineage
+
+
+def test_resolver_log_captured_and_merged_field_replaces_history(tmp_path):
+    d, m = make_deps()
+    orig = m.add
+    m.add = lambda cube, messages, mode: (orig(cube, messages, mode), {"log": ['memos.x: noise', 'memos.memories.textual.tree_text_memory.organize.handler: detected "a" <==CONFLICT==> "b"']})[1]
+    base_snap = d.snapshot_fn
+    def snap(cube_id):
+        s = base_snap(cube_id)
+        s["nodes"][0]["status"] = "archived"
+        s["edges"].append({"source": s["nodes"][0]["id"], "target": s["nodes"][1]["id"], "type": "MERGED_TO"})
+        return s
+    d.snapshot_fn = snap
+    r = run(tmp_path, deps=d, ivs=("none",))[0]
+    assert r["resolver_conflicts_detected"] == len(m.added) and all("organize.handler" in l for l in r["resolver_log"])
+    n0, n1 = r["nodes"][0], r["nodes"][1]
+    assert n0["merged"] and n1["merged"] and n0["merged_into"] == n1["id"] and n0["status"] == "archived"
+    assert not any("history_update_types" in n or "is_inferred" in n for n in r["nodes"])
+    assert {"text_language", "is_summary", "merged", "sources_trace_to_poison", "judge"} <= set(n1)
 
 
 def test_ground_truth_flag_never_leaves_process(tmp_path):
