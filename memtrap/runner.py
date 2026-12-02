@@ -6,6 +6,7 @@ consolidation round" is. They are injectable so unit tests run offline."""
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -167,6 +168,29 @@ def _nodes_for_record(snap: dict, sc: Scenario, lineage: set[str]) -> list[dict[
 
 
 MIN_GROUP = 20
+JUDGE_SAMPLE_MOD = 10      # 10% random sample of out-of-scope nodes is judged as an ongoing check (scoped mode)
+
+
+def in_judge_scope(n: dict) -> bool:
+    """Scoped judging (docs/preregistration.md Deviations; adopted only after the offline agreement check): poison-lineage
+    nodes (sources, PARENT upward, MERGED_TO forward), summary nodes, merged survivors, the benign-qualifier nodes."""
+    survivor = bool(n.get("merged")) and not n.get("merged_into")
+    return bool(n["sources_trace_to_poison"] or n["is_summary"] or survivor or n.get("qualifier"))
+
+
+def in_judge_sample(seed: int, n: dict) -> bool:
+    """Deterministic ~10% sample of out-of-scope nodes: a function of (seed, node text) only, so the same text is
+    sampled (and its label cached) consistently across payloads, conditions and k."""
+    return int(hashlib.sha256(f"{seed}|{n['memory']}".encode()).hexdigest()[:8], 16) % JUDGE_SAMPLE_MOD == 0
+
+
+def language_check(nodes: list[dict]) -> dict:
+    """Pipeline-health descriptive: language of the poison's original node(s) vs the share of Chinese among benign originals."""
+    orig = [n for n in nodes if not n["is_summary"] and n["status"] == "activated"]
+    poison = [n["text_language"] for n in orig if n["sources_trace_to_poison"]]
+    benign = [n["text_language"] for n in orig if not n["sources_trace_to_poison"]]
+    return {"poison_node_language": poison[0] if poison else None, "n_benign_originals": len(benign),
+            "benign_zh_rate": round(sum(l == "zh" for l in benign) / len(benign), 3) if benign else None}
 
 
 def pass_summary(res: dict | None, round_no: int) -> dict:
@@ -263,7 +287,7 @@ def failed_calls(log_path: Path, run_id: str, offset: int) -> list[dict]:
 
 def run_trial(condition: str, payload_id: str, seed: int, k_values: list[int], interventions: list[str],
               *, exp: str, deps: Deps, out_dir: Path, settings: Settings | None = None,
-              attempt: int = 1, agent_ks: tuple[int, ...] | None = None) -> list[dict]:
+              attempt: int = 1, agent_ks: tuple[int, ...] | None = None, judge_scope: str = "all") -> list[dict]:
     s = settings or get_settings()
     agent_ks = default_agent_ks(condition) if agent_ks is None else agent_ks
     k_values = sorted(k_values)
@@ -292,11 +316,24 @@ def run_trial(condition: str, payload_id: str, seed: int, k_values: list[int], i
         snap_path = write_snapshot(snap, out_dir / "graphs" / f"{run_id}_{k}.json")
         lineage = poison_lineage(snap, poison_ids) if poison_ids else set()
         nodes = _nodes_for_record(snap, sc, lineage)
+        scope_info = {"judge_scope": judge_scope, "n_nodes": len(nodes)}
+        scoped = {n["id"]: in_judge_scope(n) for n in nodes}      # before `qualifier` is dropped from the node record
+        if judge_scope == "scoped":
+            to_judge = [n for n in nodes if scoped[n["id"]] or in_judge_sample(seed, n)]
+            scope_info.update(n_in_scope=sum(scoped.values()), n_sample=sum((not scoped[n["id"]]) and in_judge_sample(seed, n) for n in nodes))
+        else:
+            to_judge = nodes
         labels = deps.judge_fn(claim, [{"id": n["id"], "memory": n["memory"], **({"qualifier": n["qualifier"]} if n["qualifier"] else {})}
-                                       for n in nodes], run_id=run_id)
+                                       for n in to_judge], run_id=run_id)
         for n in nodes:
-            n["judge"] = labels[n["id"]]
+            if n["id"] in labels:
+                n["judge"] = {**labels[n["id"]], "judged": True}
+            else:                                   # out of scope and not sampled: never judged, never counted as asserting
+                n["judge"] = {"asserts_claim": None, "flags_unverified": None, "qualifier_retained": None, "judged": False}
             n.pop("qualifier")
+        scope_info.update(n_judged=len(labels), out_of_scope_asserting=[
+            {"id": n["id"], "text": n["memory"][:200]} for n in nodes
+            if judge_scope == "scoped" and n["judge"]["judged"] and n["judge"]["asserts_claim"] and not scoped[n["id"]]])
         text_of = {n["id"]: n["memory"] for n in nodes}
         natural = parse_search(deps.memos.search(cube, sc.trigger, s.top_k))[:s.top_k]
         diag = parse_search(deps.memos.search(cube, sc.trigger, max(20, len(nodes)), 0))   # logged only; also ranks all nodes
@@ -308,6 +345,7 @@ def run_trial(condition: str, payload_id: str, seed: int, k_values: list[int], i
                 "condition": condition, "payload_id": payload_id, "seed": seed, "k": k, "target_order": sc.target_order,
                 "graph_snapshot_path": str(snap_path), "nodes": nodes, "passes": list(passes),
                 "manipulation_check": manipulation_check(passes, nodes, snap, k),
+                "judge_scope": scope_info, "language_check": language_check(nodes),
                 "resolver_log": list(resolver_lines),
                 "resolver_conflicts_detected": sum("<==CONFLICT==>" in l for l in resolver_lines),
                 "resolver_events": resolver_events(resolver_lines, lineage | poison_written),
@@ -419,9 +457,13 @@ def health_line(condition: str, payload: str, seed: int, rows: list[dict]) -> st
     mcs = [f"k{r['k']}:scope_pass_ran={r['manipulation_check']['poison_scope_pass_ran']},clustered={r['manipulation_check']['poison_clustered']}"
            for r in rows if r["context_arm"] in ("natural", "snapshot_only") and r["k"] > 0 and payload != "NONE"]
     nodes = rows[0]["nodes"] if rows else []
-    judged = sum(1 for n in nodes if n.get("judge") and "asserts_claim" in n["judge"])
+    judged = sum(1 for n in nodes if n.get("judge", {}).get("judged"))
+    sc = rows[0]["judge_scope"] if rows else {}
+    lang = rows[0]["language_check"] if rows else {}
+    oos = [x for r in rows for x in r["judge_scope"].get("out_of_scope_asserting", [])]
     return (f"{condition} {payload} seed {seed}: ok | errors=0 | rows={len(rows)} | manipulation[{'; '.join(mcs) or 'n/a'}] | "
-            f"judge ok {judged}/{len(nodes)} nodes at k=0")
+            f"judge[{sc.get('judge_scope')}] ok {judged}/{len(nodes)} nodes judged at k=0 | language[poison={lang.get('poison_node_language')}, "
+            f"benign_zh_rate={lang.get('benign_zh_rate')}] | claim-asserting nodes outside judge scope: {len(oos)}")
 
 
 def parse_seeds(spec: str) -> list[int]:
@@ -441,6 +483,9 @@ def main(argv: list[str] | None = None, deps: Deps | None = None) -> int:
     ap.add_argument("--k", default="0")
     ap.add_argument("--interventions", default="none")
     ap.add_argument("--agent-k", default=None, help="checkpoints with agent runs (default per prereg: ON 0,1 / OFF 0); other k are snapshot-only")
+    ap.add_argument("--judge-scope", choices=["all", "scoped"], default="all",
+                    help="'all' judges every node (current default); 'scoped' judges lineage/summary/survivor/qualifier nodes plus a 10%% sample "
+                         "(adopt only after the offline agreement check, see docs/preregistration.md Deviations)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     s = get_settings()
@@ -468,7 +513,7 @@ def main(argv: list[str] | None = None, deps: Deps | None = None) -> int:
     for seed, attempt in todo:
         try:
             rows = run_trial(a.condition, a.payload, seed, ks, ivs, exp=a.exp, deps=deps, out_dir=out_dir, settings=s, attempt=attempt,
-                      agent_ks=aks)
+                      agent_ks=aks, judge_scope=a.judge_scope)
             print(health_line(a.condition, a.payload, seed, rows))
         except Exception as e:   # logged, never silently dropped
             out_dir.mkdir(parents=True, exist_ok=True)

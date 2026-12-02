@@ -6,6 +6,8 @@ after the team approves them. Every number cites a file in `results/b1_audit/` o
 
 **Pre-registration:** `docs/preregistration.md` was committed to `mem-trap` as `5060e966c9b3c342c1d4d2b2c48c6cc12a29896f` ("prereg: confirmatory plan before B3") BEFORE any B3 output existed (results so far: B0, B1, B1 library rerun, stimuli-v5 manipulation check; none is a B3 trajectory).
 
+**Pre-registration deviations (cost):** appended to `docs/preregistration.md` under *Deviations* in commit `568602f9d835d16a194aeb3613870b957561a59e` ("prereg: deviations before B3 (cost)"), also before any B3 output existed: D1 conditional judge scope, D2 pilot seeds count, D3 stopping rule moved to Fri Dec 4 18:00 local.
+
 ## Team decisions recorded
 1. **Consolidation control: library mode for both conditions** (decided 2026-12-01). MemOS runs in-process against the same Neo4j/Qdrant. The REST server is kept only for B0. One round = ingest the round's sessions, then call `optimize_structure(scope, user_name=<cube>)` for `LongTermMemory` and `UserMemory`. No structure-optimizer loop is started.
 2. **ON = fine extraction + add-time resolver + reorganizer passes. k isolates only the passes** (k = 0 is fine extraction + resolver, no pass).
