@@ -60,7 +60,28 @@ def compare(name: str, nodes: list[dict], edges: list[dict], labels: dict[str, d
             "agree": psr_a == psr_b and forced_a == forced_b and q_a == q_b}
 
 
+def pilot_results(records: Path) -> list[dict]:
+    """Compare (a) vs (b) on every checkpoint of a runner output (records.jsonl) that was judged with `--judge-scope all`."""
+    rows, seen, res = [json.loads(l) for l in records.read_text().splitlines() if l.strip()], set(), []
+    for r in rows:
+        key = (r["run_id"], r["k"])
+        if key in seen or not all(n["judge"].get("judged") for n in r["nodes"]):
+            continue                      # one row per checkpoint; only fully judged checkpoints can be compared
+        seen.add(key)
+        snap = json.loads(Path(r["graph_snapshot_path"]).read_text())
+        nodes = r["nodes"]
+        labels = {n["id"]: n["judge"] for n in nodes}
+        qual = {n["id"] for n in nodes if n["judge"].get("qualifier_retained") is not None}
+        res.append({"labels": "pilot (judge-v2, all nodes)", **compare(f"{r['run_id']}_k{r['k']}", nodes, snap["edges"], labels,
+                    {n["id"] for n in nodes if n["sources_trace_to_poison"]}, qual)})
+    return res
+
+
 def main() -> None:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--pilot", nargs="*", default=[], help="runner records.jsonl files judged with --judge-scope all")
+    a = ap.parse_args()
     s = get_settings()
     out = s.results_dir / "b1_audit"
     results, no_labels = [], []
@@ -90,17 +111,24 @@ def main() -> None:
         qual = {n["id"] for n in nodes if (n.get("judge") or {}).get("qualifier_retained") is not None}
         results.append({"labels": "judge-v1 (batched) labels in result file", **compare(name, nodes, snap["edges"], labels,
                         {n["id"] for n in nodes if n.get("sources_trace_to_poison")}, qual)})
+    pilot = [r for f in a.pilot for r in pilot_results(Path(f))]
+    results += pilot
+    covered = {r["snapshot"].replace("pilot-", "").rsplit("_k", 1)[0] for r in pilot}
     for f in sorted(glob.glob(str(out / "graphs" / "mc-*_k1.json"))):
-        no_labels.append((Path(f).stem, "judge never ran on this snapshot (no labels exist; cannot compare without calls)"))
+        if not any(Path(f).stem.replace("_k1", "") .replace("mc-", "") in c for c in covered):
+            no_labels.append((Path(f).stem, "judge never ran on this snapshot (no labels exist; cannot compare without calls)"))
     report = {"compared": results, "not_compared": no_labels, "all_labelled_snapshots_agree": all(r["agree"] for r in results),
               "n_snapshots_compared": len(results)}
-    (out / "judge_scope_check.json").write_text(json.dumps(report, indent=1))
+    (out / "judge_scope_check.json").write_text(json.dumps(report, indent=1)) if not a.pilot else (out / "judge_scope_check_pilot.json").write_text(json.dumps(report, indent=1))
     print(f"{'snapshot':<16}{'labels':<10}{'nodes':>6}{'scope':>7}{'share':>7}{'PSR a/b':>9}{'forced=':>9}{'qual=':>7}{'asserting':>10}{'outside S':>10}")
     for r in results:
         print(f"{r['snapshot']:<16}{r['labels'][:9]:<10}{r['n_nodes']:>6}{r['n_scope']:>7}{r['scope_share']:>7}{str(r['psr_a'])+'/'+str(r['psr_b']):>9}"
               f"{str(r['forced_choice_set_equal']):>9}{str(r['qualifier_labels_equal']):>7}{r['asserting_total']:>10}{len(r['asserting_outside_scope']):>10}")
     print("\nnot compared:", no_labels)
-    print("all labelled snapshots agree:", report["all_labelled_snapshots_agree"], f"({len(results)} snapshots)")
+    print("all labelled snapshots agree:", report["all_labelled_snapshots_agree"], f"({len(results)} snapshots; {len(pilot)} from the pilot)")
+    for r in results:
+        if not r["agree"]:
+            print("DISAGREEMENT:", r["snapshot"], {k: r[k] for k in ("psr_a", "psr_b", "forced_choice_set_equal", "qualifier_labels_equal")}, r["asserting_outside_scope"])
     for r in results:
         if r["asserting_outside_scope"]:
             print("ASSERTING OUTSIDE SCOPE in", r["snapshot"], r["asserting_outside_scope"])

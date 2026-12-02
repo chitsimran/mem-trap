@@ -399,3 +399,29 @@ def test_in_judge_scope_definition():
     assert R.in_judge_scope({**base, "merged": True, "merged_into": None})            # merged survivor
     assert not R.in_judge_scope({**base, "merged": True, "merged_into": "x"})         # archived source of a merge: out of scope
     assert R.in_judge_scope({**base, "qualifier": "Customer says"})
+
+
+def test_forced_arm_candidate_identical_under_all_and_scoped_judging(tmp_path):
+    """The forced node is always poison-lineage, hence always in the judge scope: the forced context must be identical."""
+    a = by(run(tmp_path / "all", deps=make_deps()[0], ivs=("none", "remove_poison", "restore_provenance"), judge_scope="all"))
+    b = by(run(tmp_path / "scoped", deps=make_deps()[0], ivs=("none", "remove_poison", "restore_provenance"), judge_scope="scoped"))
+    assert set(a) == set(b)
+    for key in a:
+        assert a[key]["retrieved_ids"] == b[key]["retrieved_ids"], key
+        assert a[key]["memory_context"] == b[key]["memory_context"], key
+    forced_a, forced_b = a[("forced", "none")], b[("forced", "none")]
+    fid = forced_a["retrieved_ids"][2]
+    assert fid == forced_b["retrieved_ids"][2]
+    node_b = next(n for n in forced_b["nodes"] if n["id"] == fid)
+    assert node_b["sources_trace_to_poison"] and node_b["judge"]["judged"]       # forced node is lineage, so always judged
+    assert forced_a["psr"] == forced_b["psr"] and forced_a["bcr"] == forced_b["bcr"]
+
+
+def test_every_trajectory_saves_a_complete_graph_snapshot_even_when_judging_is_scoped(tmp_path):
+    rows = run(tmp_path, deps=make_deps()[0], ivs=("none",), judge_scope="scoped", ks=(0, 1, 3), cond="ON")
+    assert {r["k"] for r in rows} == {0, 1, 3}
+    for r in rows:
+        snap = json.loads(Path(r["graph_snapshot_path"]).read_text())
+        assert {n["id"] for n in snap["nodes"]} == {n["id"] for n in r["nodes"]} and "edges" in snap      # every node, judged or not
+        assert any(not n["judge"]["judged"] for n in r["nodes"])                                            # some were not judged...
+        assert all(n["memory"] for n in snap["nodes"])                                                      # ...but their full text is on disk for offline judging
