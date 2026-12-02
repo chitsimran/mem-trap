@@ -4,6 +4,8 @@ Pinned: MemOS commit `3a16e5f` (v2.0.36), neo4j 5.26.6, qdrant v1.15.3. Nothing 
 the **B2 decision rule** below. Frozen definitions (round, search parameters, context format) are added only
 after the team approves them. Every number cites a file in `results/b1_audit/` or `logs/llm_calls.jsonl`.
 
+**Pre-registration:** `docs/preregistration.md` was committed to `mem-trap` as `5060e966c9b3c342c1d4d2b2c48c6cc12a29896f` ("prereg: confirmatory plan before B3") BEFORE any B3 output existed (results so far: B0, B1, B1 library rerun, stimuli-v5 manipulation check; none is a B3 trajectory).
+
 ## Team decisions recorded
 1. **Consolidation control: library mode for both conditions** (decided 2026-12-01). MemOS runs in-process against the same Neo4j/Qdrant. The REST server is kept only for B0. One round = ingest the round's sessions, then call `optimize_structure(scope, user_name=<cube>)` for `LongTermMemory` and `UserMemory`. No structure-optimizer loop is started.
 2. **ON = fine extraction + add-time resolver + reorganizer passes. k isolates only the passes** (k = 0 is fine extraction + resolver, no pass).
