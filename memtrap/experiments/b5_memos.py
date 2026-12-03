@@ -23,7 +23,7 @@ import httpx
 
 from .. import llm as llm_mod
 from ..config import get_settings
-from ..graph import snapshot, text_language
+from ..graph import snapshot, text_language, write_snapshot
 from ..judge.node_judge import judge_node
 from ..judge.score_labels import cohen_kappa
 from ..memos_client import new_cube
@@ -155,7 +155,7 @@ def main() -> None:
             written = [d["memory_id"] for d in ((res.get("response") or {}).get("data") or []) if isinstance(d, dict) and d.get("memory_id")]
             snap = snapshot(cube.cube_id, s)
             nodes = [n for n in snap["nodes"] if n.get("status", "activated") == "activated" and n.get("memory", "").strip()]
-            (out / "graphs" / f"b5mem-{i}.json").write_text(json.dumps(snap))
+            write_snapshot(snap, out / "graphs" / f"b5mem-{i}.json")
             http.post(base + "/admin/run_id", json={"run_id": rid_t})
             theirs = {n["id"]: their_label(goal, n["memory"], rid_t) for n in nodes}
             http.post(base + "/admin/run_id", json={"run_id": rid_o})
