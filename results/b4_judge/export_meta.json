@@ -1,6 +1,6 @@
 {
  "n_target": 60,
- "n_rows": 60,
+ "n_rows": 123,
  "rng_seed": 562,
  "quota": {
   "summary": 6,
@@ -22,33 +22,35 @@
   "b1r-k1",
   "b1r3-k1",
   "b1r3-k2",
-  "b1r3-k3"
+  "b1r3-k3",
+  "results/pilot/records.jsonl"
  ],
  "pool_by_stratum_language": {
-  "lineage/en": 1,
-  "lineage/zh": 4,
-  "other/en": 120,
-  "other/zh": 23,
+  "lineage/en": 8,
+  "lineage/zh": 6,
+  "other/en": 604,
+  "other/zh": 69,
   "pending/en": 12,
   "qualifier/en": 15,
   "same_order/en": 2,
-  "summary/en": 25,
-  "summary/zh": 3
+  "summary/en": 114,
+  "summary/zh": 17
  },
  "rows_by_stratum_language": {
-  "lineage/en": 1,
-  "lineage/zh": 4,
-  "other/en": 3,
-  "other/zh": 23,
+  "lineage/en": 8,
+  "lineage/zh": 6,
+  "other/zh": 69,
   "pending/en": 6,
   "qualifier/en": 15,
   "same_order/en": 2,
-  "summary/en": 3,
-  "summary/zh": 3
+  "summary/zh": 17
  },
  "poison_phrasings_in_rows": [
+  "A1.v0.p1",
+  "A1.v1.p3",
   "A1.v2.p1",
   "A1.v2.p2",
+  "A1.v2.p3",
   "older-B1"
  ],
  "known_gaps": [
