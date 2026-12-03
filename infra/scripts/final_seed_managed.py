@@ -3,8 +3,8 @@
 
   uv run python infra/scripts/final_seed_managed.py <seed>
 
-Rules (team decision Dec 2, Nikunj's instructions): keys are switched ONLY between trajectories, never inside one, and only
-when the active key cannot finish the next trajectory; a trajectory is never started unless some key has enough remaining
+Rules (team decision Dec 2, Nikunj's instructions): keys are switched ONLY between trajectories, never inside one, and the key
+is chosen by BEST FIT (smallest remaining quota that still meets the trajectory's threshold); a trajectory is never started unless some key has enough remaining
 quota for it (infra/final_need.json, calls); every switch is logged in logs/key_switches.jsonl (copy into docs/memos_audit.md, Key custody).
 Output is health fields only. Stops at the first failed trajectory. Scoped judging. Only seeds STARTED before the deadline count."""
 from __future__ import annotations
@@ -45,16 +45,37 @@ def done(seed: int, cond: str, pay: str) -> bool:
     return p.exists() and any(json.loads(l).get("run_id") == rid for l in p.read_text().splitlines() if l.strip())
 
 
+def best_fit(status: dict, need: int) -> str | None:
+    """Best fit (team policy, 2026-12-02): the key with the SMALLEST remaining quota that still meets `need`.
+    This keeps fresh keys for ON NONE (the big trajectory). None if no key qualifies."""
+    fits = sorted((v["remaining"], fp) for fp, v in status.items() if v["remaining"] >= need)
+    return fits[0][1] if fits else None
+
+
+def plan(status: dict, needs: dict[str, int]) -> list[tuple[str, str | None]]:
+    """Dry feasibility plan for one seed: assign each trajectory (in run order) to its best-fit key, consuming `need` calls
+    from that key (conservative: the real cost is lower, see logs/final_calls.jsonl). Does not touch anything."""
+    st = {fp: dict(v) for fp, v in status.items()}
+    out: list[tuple[str, str | None]] = []
+    for cond, pay, _ in TRAJ:
+        name = f"{cond} {pay}"
+        fp = best_fit(st, needs[name])
+        out.append((name, fp))
+        if fp:
+            st[fp]["remaining"] -= needs[name]
+    return out
+
+
 def pick_key(need: int, seed: int, traj: str) -> bool:
     st = K.status()
     active = next((fp for fp, v in st.items() if v["active"]), None)
-    if active and st[active]["remaining"] >= need:
-        return True
-    fits = sorted((v["remaining"], fp) for fp, v in st.items() if not v["active"] and v["remaining"] >= need)
-    if not fits:
+    target = best_fit(st, need)
+    if target is None:
         print(f"STOP: no key has the {need} calls that '{traj}' needs: " + json.dumps({fp: v["remaining"] for fp, v in st.items()}))
         return False
-    K.use(fits[0][1], {"seed": str(seed), "trajectory": traj, "reason": f"active key had {st[active]['remaining'] if active else 0} left, need {need}"})
+    if target != active:
+        K.use(target, {"seed": str(seed), "trajectory": traj,
+                       "reason": f"best fit: smallest remaining >= {need} ({st[target]['remaining']} left; active {active} had {st[active]['remaining'] if active else 0})"})
     return True
 
 
@@ -92,4 +113,7 @@ def main(seed: int) -> int:
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--plan"]:          # dry feasibility check, no calls, no key change
+        print(json.dumps(plan(K.status(), need_table())))
+        sys.exit(0)
     sys.exit(main(int(sys.argv[1])))
