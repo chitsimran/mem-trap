@@ -1,0 +1,15 @@
+# Key custody: final seeds 0-4 (Kaushal)
+
+Per CLAUDE.md §7 and docs/tasks/TASK_FINAL_SEEDS.md. Kept in its own file (not docs/memos_audit.md) to avoid merge conflicts
+with other machines. Fingerprint = first 8 hex of sha256 of the key. The key itself is never written anywhere but `.env`.
+
+- **Machine:** Kaushal Vyas's MacBook (Apple Silicon, macOS 26.7.1, 16 GB RAM; Docker Desktop ~8 GB), repo at `baseline` @ `9b310fc`,
+  MemOS `3a16e5f`, proxy restarted on current code (Pacific quota day). Calibrated thresholds in `logs/final_need.json`:
+  ON NONE 230, ON A1 110, OFF NONE 25, OFF A1 35 (from docs/memos_audit.md).
+- **Seed range:** final seeds 0-4 (block 1). Branch `final-0-4-kaushal`.
+
+## Key log
+| When (CST) | Event | Key | Seeds / trajectories | Verification | Counter |
+|---|---|---|---|---|---|
+| 2026-12-02 20:22 | proxy restart + verification (one uncached call, `caller=calibration`) | `9a34360e` (Kaushal) | intended: seed 0 (all four trajectories) | HTTP 200 | 0 -> 1 (479 left, Pacific day 2026-12-02) |
+| 2026-12-02 20:23-20:47 | **seed 0, ON NONE (attempt 1) FAILED: Google HTTP 429**, daily free-tier limit 500 requests for this key's project ("retry in 5h18m" = midnight Pacific). The proxy had counted only 250 calls for this key today, so ~250 requests were counted by Google outside this proxy (cause unknown). The trajectory is quarantined in `results/final/invalid/quota429_2026-12-02_seed0/`, with no record written. ON A1, OFF NONE and OFF A1 of seed 0 were not started. | `9a34360e` | seed 0 ON NONE | n/a | 1 -> 250 (proxy); Google: limit reached |
