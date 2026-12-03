@@ -13,9 +13,10 @@ import random
 import time
 import uuid
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Awaitable, Callable
+from zoneinfo import ZoneInfo
 
 import httpx
 from fastapi import FastAPI, Request
@@ -57,6 +58,11 @@ class ProxySettings:
     backoff_cap: float = 60.0
 
 
+def quota_day() -> str:
+    """The quota day is the Pacific-time calendar day (Google's free-tier quotas reset at midnight Pacific)."""
+    return datetime.now(ZoneInfo("America/Los_Angeles")).date().isoformat()
+
+
 class DailyLimitExceeded(Exception):
     pass
 
@@ -92,7 +98,7 @@ class DailyCounter:
     budget), so the limit applies to each model separately. Only requests that got an upstream HTTP response
     (any status from Google) count: connection/DNS errors and the proxy's own refusals do not."""
 
-    def __init__(self, path: Path, limit: int, today: Callable[[], str] = lambda: date.today().isoformat(), scope: str = ""):
+    def __init__(self, path: Path, limit: int, today: Callable[[], str] = lambda: quota_day(), scope: str = ""):
         # `scope` = a short fingerprint of the API key: quotas belong to a key/project, so a different key starts a fresh count.
         self.path, self.limit, self.today, self.scope = path, limit, today, scope
 
@@ -105,10 +111,32 @@ class DailyCounter:
             if d.get("counts") and d.get("date") == self.today():       # key changed today: keep the old key's counts on record
                 with self.path.with_name("daily_counter_history.jsonl").open("a") as f:
                     f.write(json.dumps({**d, "retired_for_scope": self.scope}) + "\n")
-                d = {"date": self.today(), "counts": {}, "scope": self.scope}
+                d = {"date": self.today(), "counts": self._restored_counts(), "scope": self.scope}
                 self.path.write_text(json.dumps(d))                     # persist now, so reads never retire the same record twice
-            d = {"date": self.today(), "counts": {}, "scope": self.scope}
+            else:
+                d = {"date": self.today(), "counts": {}, "scope": self.scope}
+                if d["counts"] == {} and self.scope:
+                    d["counts"] = self._restored_counts()
         return d
+
+    def _restored_counts(self) -> dict[str, int]:
+        """Switching back to a key already used today: take its latest retired record from the history file
+        (a later record of the same key and day wins; `corrected_to` is honored only on the record that carries it)."""
+        hist = self.path.with_name("daily_counter_history.jsonl")
+        best: dict[str, Any] | None = None
+        try:
+            for line in hist.read_text().splitlines():
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    continue
+                if r.get("date") == self.today() and r.get("scope", "") == self.scope and r.get("counts"):
+                    best = r
+        except OSError:
+            return {}
+        if not best:
+            return {}
+        return dict(best.get("corrected_to") or best["counts"])
 
     def by_model(self) -> dict[str, int]:
         return dict(self._read()["counts"])
@@ -197,7 +225,7 @@ def create_app(settings: ProxySettings | None = None, *,
                transport: httpx.AsyncBaseTransport | None = None,
                clock: Callable[[], float] = time.monotonic,
                sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
-               today: Callable[[], str] = lambda: date.today().isoformat()) -> FastAPI:
+               today: Callable[[], str] = lambda: quota_day()) -> FastAPI:
     s = settings or ProxySettings()
     state = ProxyState(
         settings=s,

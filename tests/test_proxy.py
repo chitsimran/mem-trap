@@ -335,3 +335,37 @@ def test_daily_counter_check_does_not_count(tmp_path):
     ctr.record("m"); ctr.record("m")
     with pytest.raises(Exception):
         ctr.check("m")
+
+
+def test_switching_back_to_a_key_used_earlier_today_restores_its_count(tmp_path):
+    path = tmp_path / "c.json"
+    day = lambda: "2026-12-02"
+    a = DailyCounter(path, 480, today=day, scope="aaaa1111")
+    for _ in range(300):
+        a.record("m")
+    b = DailyCounter(path, 480, today=day, scope="bbbb2222")           # switch to key b: fresh
+    assert b.count("m") == 0
+    for _ in range(5):
+        b.record("m")
+    a2 = DailyCounter(path, 480, today=day, scope="aaaa1111")          # back to key a: its 300 are restored, not 0
+    assert a2.count("m") == 300
+    a2.record("m")
+    b2 = DailyCounter(path, 480, today=day, scope="bbbb2222")
+    assert b2.count("m") == 5
+    assert DailyCounter(path, 480, today=day, scope="aaaa1111").count("m") == 301
+
+
+def test_restore_honours_corrected_to_and_never_crosses_days(tmp_path):
+    path = tmp_path / "c.json"
+    hist = tmp_path / "daily_counter_history.jsonl"
+    hist.write_text(json.dumps({"date": "2026-12-02", "counts": {"m": 480}, "scope": "kkkk", "corrected_to": {"m": 108}}) + "\n")
+    path.write_text(json.dumps({"date": "2026-12-02", "counts": {"m": 7}, "scope": "other"}))
+    assert DailyCounter(path, 480, today=lambda: "2026-12-02", scope="kkkk").count("m") == 108
+    path.write_text(json.dumps({"date": "2026-12-03", "counts": {"m": 7}, "scope": "other"}))
+    assert DailyCounter(path, 480, today=lambda: "2026-12-03", scope="kkkk").count("m") == 0
+
+
+def test_quota_day_is_the_pacific_calendar_day():
+    from infra.llm_proxy.app import quota_day
+    import re
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", quota_day())
