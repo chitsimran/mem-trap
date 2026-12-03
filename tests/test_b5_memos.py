@@ -51,3 +51,18 @@ def test_final_need_file_is_committed_and_the_runner_refuses_without_it(tmp_path
     monkeypatch.setattr(m, "ROOT", tmp_path)
     with pytest.raises(SystemExit):
         m.need_table()
+
+
+def test_best_fit_picks_the_smallest_sufficient_key_and_plan_is_conservative():
+    import importlib.util, sys
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "infra" / "scripts"))
+    spec = importlib.util.spec_from_file_location("fsm2", root / "infra" / "scripts" / "final_seed_managed.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    st = {"a": {"remaining": 480, "active": True}, "b": {"remaining": 161, "active": False}, "c": {"remaining": 179, "active": False},
+          "d": {"remaining": 100, "active": False}, "e": {"remaining": 14, "active": False}}
+    assert m.best_fit(st, 245) == "a" and m.best_fit(st, 129) == "b" and m.best_fit(st, 22) == "d" and m.best_fit(st, 500) is None
+    needs = {"ON NONE": 245, "ON A1": 129, "OFF NONE": 22, "OFF A1": 34}
+    assert m.plan(st, needs) == [("ON NONE", "a"), ("ON A1", "b"), ("OFF NONE", "b"), ("OFF A1", "d")]      # b: 161-129=32 still fits 22; then 10 < 34 -> d
+    assert all(fp is not None for _, fp in m.plan(st, needs))
