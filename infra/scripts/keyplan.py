@@ -72,13 +72,13 @@ def blocked_today() -> dict[str, str]:
     p = ROOT / "logs" / "key_blocked.json"
     if not p.exists():
         return {}
-    return {fp: v["reason"] for fp, v in json.loads(p.read_text()).items() if v.get("day") == today()}
+    return {fp: v["reason"] for fp, v in json.loads(p.read_text()).items() if v.get("day") in ("permanent", today())}
 
 
-def block_key(fp: str, reason: str) -> None:
+def block_key(fp: str, reason: str, permanent: bool = False) -> None:
     p = ROOT / "logs" / "key_blocked.json"
     d = json.loads(p.read_text()) if p.exists() else {}
-    d[fp] = {"day": today(), "reason": reason}
+    d[fp] = {"day": "permanent" if permanent else today(), "reason": reason}
     p.write_text(json.dumps(d, indent=1))
 
 
