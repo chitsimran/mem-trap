@@ -215,7 +215,8 @@ def test_p2_instrument_combines_v3_and_b4b_rows(tmp_path):
     res = PI.combined(v3, b4b, p2, [str(tmp_path / "to_label_a.csv"), str(tmp_path / "to_label_b.csv")],
                       [str(tmp_path / "b4b" / "to_label_a.csv"), str(tmp_path / "b4b" / "to_label_b.csv")], True, expected=6, judge_fn=fake_judge)
     assert res["title"] == "P2 instrument validation (all 52 nodes)" and (res["n_rows"], res["from_v3"], res["from_b4b"]) == (6, 2, 4)
-    assert res["pairs"]["a vs b"]["kappa"] == 1.0 and res["pairs"]["a vs b"]["n_compared"] == 6
+    assert res["pairs"]["a vs b"]["flags_unverified"]["kappa"] == 1.0 and res["pairs"]["a vs b"]["flags_unverified"]["n_compared"] == 6
+    assert res["pairs"]["a vs b"]["asserts_claim"]["n_compared"] == 6 and set(res["pairs"]["judge vs a"]) == {"flags_unverified", "asserts_claim"}
     assert set(res["pairs"]) == {"a vs b", "judge vs a", "judge vs b"}
     with pytest.raises(ValueError, match="expected 52"):
         PI.combined(v3, b4b, p2, [], [], False)
