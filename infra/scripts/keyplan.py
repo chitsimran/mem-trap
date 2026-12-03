@@ -67,8 +67,26 @@ def counts_for(fp: str) -> int:
     return 0
 
 
+def blocked_today() -> dict[str, str]:
+    """Keys taken out of rotation for the current Pacific day (e.g. after an HTTP 403): logs/key_blocked.json {fp: {"day":..., "reason":...}}."""
+    p = ROOT / "logs" / "key_blocked.json"
+    if not p.exists():
+        return {}
+    return {fp: v["reason"] for fp, v in json.loads(p.read_text()).items() if v.get("day") == today()}
+
+
+def block_key(fp: str, reason: str) -> None:
+    p = ROOT / "logs" / "key_blocked.json"
+    d = json.loads(p.read_text()) if p.exists() else {}
+    d[fp] = {"day": today(), "reason": reason}
+    p.write_text(json.dumps(d, indent=1))
+
+
 def status() -> dict:
-    return {k["fp"]: {"active": k["active"], "used_today": counts_for(k["fp"]), "remaining": LIMIT - counts_for(k["fp"])}
+    """Remaining calls per key line; a key blocked for today reports remaining 0 and blocked=true (never chosen by best fit)."""
+    bl = blocked_today()
+    return {k["fp"]: {"active": k["active"], "used_today": counts_for(k["fp"]),
+                      "remaining": 0 if k["fp"] in bl else LIMIT - counts_for(k["fp"]), **({"blocked": bl[k["fp"]]} if k["fp"] in bl else {})}
             for k in key_lines()}
 
 
