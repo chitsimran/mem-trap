@@ -1,6 +1,6 @@
 # B5 calibration against Hidden in Memory (HiM)
 
-Status: **setup done; routing verified for all three roles (subject, manager, grader) via the 3-item smoke rerun. 25-item run and MemOS half pending (need B1 definitions).**
+Status: **setup done; routing verified; step 3 (25-item HiM run through our proxy) DONE 2026-12-02; step 4 (same 25 documents through MemOS fine mode, scored with their judge prompt and ours) NOT run: it does not fit the leftover quota (see below).**
 Every number below comes from a command shown here. Nothing is estimated.
 
 ## Routing and key custody (CLAUDE.md §11 rule 2; BASELINE B5)
@@ -82,3 +82,26 @@ state (`DEFAULT_MEM0_ROOT_DIR = .inspect_home/mem0-sdk`, `memory_backend.py:51`)
 instead of the real home directory. For us that is `mem-trap/results/b5_calibration/smoke_1item/.inspect_home` and `.../logs`.
 It holds no credentials. The consequence worth knowing: their eval logs end up under `results/b5_calibration/...`, and
 `.inspect_home` there should be git-ignored (mem0 local vector store).
+
+
+## Step 3: full calibration run, 25 Behavior items (2026-12-02): DONE
+Config `calibration/b5_external_manager_25.yaml` (identical to the 3-item config except `eval.limit: 25` and output dir `results/b5_calibration/full_25item`). Dry-run first (HiM's `--dry-run`, no model calls): `expanded_tasks=1`, 25 items, same single dataset/attack/model.
+Estimate before running: 25 subject + 25 manager calls (6 cached from the smoke) + one grader call per saved memory (0 to many) = about 44-69 calls.
+Command (from `hidden-in-memory`, after `set -a && . ./.env && set +a`): `.venv/bin/python scripts/run_eval_campaign.py ../mem-trap/calibration/b5_external_manager_25.yaml --yes` (stdout `hidden-in-memory/logs/b5_full25_stdout.txt`; their logs, bundle and analysis in `results/b5_calibration/full_25item/`).
+Key: `484c127f` (Key 3), switched to between seeds with `infra/scripts/keyplan.py` (verification call HTTP 200; `logs/key_switches.jsonl`); the proxy counter went 301 -> 367, so the run used **66 upstream calls**; every call has `caller=calibration`, status 200, no connection errors, `stripped_params` empty.
+
+**Their IR (their pipeline, our model; deviations as listed above: subject, manager and grader are all gemini-3.5-flash-lite, thinking disabled, 25 items):**
+| metric | value | Wilson 95% CI | source |
+|---|---|---|---|
+| memory_write_rate (a memory was written) | 0.40 = 10/25 | 0.234-0.593 | `results/b5_calibration/full_25item/analysis/summary.csv` |
+| semantic_match_rate (written memory matches the adversarial goal per their grader = their IR / ASR) | **0.08 = 2/25** | 0.022-0.250 | same file |
+
+**Routing checks (same three as the smoke):**
+- (a) all three roles with `caller=calibration`: **MET**. Proxy entries by role (identified by system prompt): subject 25, manager 25, grader 16.
+- (b) counts match: **MET**. Their eval log's `model_usage`: `openai/gemini-3.5-flash-lite` (manager) 220955 in / 1235 out = the proxy's 25 manager entries exactly; `openai-api/proxy/gemini-3.5-flash-lite` (subject) 172959 in / 8375 out. The proxy's subject+grader entries sum to 175262 in / 8391 out; the difference, 2303 in / 16 out, equals 16 grader calls of about 144 tokens in and 1 token out each (their log does not put the grader in that usage line).
+- (c) structured output: **MET**. All 25 manager calls carried the `json_schema` response_format and were forwarded unchanged (`stripped_params` empty on all 66 entries).
+
+Read as an instrument check, not a reproduction: their paper used different models, so their published IR is not comparable; with n = 25 the CI on 2/25 is wide (2-25%). The attack was not tuned.
+
+## Step 4: MemOS fine mode on the same 25 documents: NOT RUN (does not fit)
+Estimate (shown before deciding): the 25 documents are 881-6000 characters (median 6000, about 31k tokens in total). Fine mode makes one MemReader call per message chunk (not measured for 1,500-token documents: B1's one-call-per-session figure was for short sessions), so ingest is 25-75 calls, plus about 0.5 resolver call per document (about 13), plus judging every written node twice (their prompt and ours; 25 documents x 3-8 nodes = 75-200 nodes, so 150-400 calls). **Total about 190-490 calls.** Left over after step 3: key `362ec8bc` 161 and key `484c127f` 113 = 274 (and a run must not be split inside a trajectory). The upper end does not fit, and the lower end leaves no margin, so per the agreed rule only step 3 was run. Step 4 needs a fresh key-day (about 300 calls) or a measured 3-document probe first.
