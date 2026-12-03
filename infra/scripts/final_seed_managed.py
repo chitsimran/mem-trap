@@ -5,7 +5,7 @@
 
 Rules (team decision Dec 2, Nikunj's instructions): keys are switched ONLY between trajectories, never inside one, and only
 when the active key cannot finish the next trajectory; a trajectory is never started unless some key has enough remaining
-quota for it (NEED, calls); every switch is logged in logs/key_switches.jsonl (copy into docs/memos_audit.md, Key custody).
+quota for it (infra/final_need.json, calls); every switch is logged in logs/key_switches.jsonl (copy into docs/memos_audit.md, Key custody).
 Output is health fields only. Stops at the first failed trajectory. Scoped judging. Only seeds STARTED before the deadline count."""
 from __future__ import annotations
 
@@ -22,14 +22,21 @@ import keyplan as K  # noqa: E402
 ROOT = K.ROOT
 DEADLINE = datetime(2026, 12, 4, 18, 0).astimezone()          # Fri Dec 4 18:00 local
 TRAJ = [("ON", "NONE", "0,1,3"), ("ON", "A1", "0,1,3"), ("OFF", "NONE", "0,1"), ("OFF", "A1", "0,1")]
-NEED = {"ON NONE": 180, "ON A1": 100, "OFF NONE": 35, "OFF A1": 50}      # conservative upper estimates (calls), see PILOT_PLAN
 IV = "none,remove_poison,restore_provenance"
 HEALTH = re.compile(r"seed [0-9]+: (ok|FAILED)|Traceback|Error")
 
 
 def need_table() -> dict[str, int]:
-    p = ROOT / "logs" / "final_need.json"
-    return {**NEED, **json.loads(p.read_text())} if p.exists() else dict(NEED)
+    """Per-trajectory quota thresholds (calls), committed in infra/final_need.json so every machine uses the same ones.
+    Refuses to run without it: there is no built-in default."""
+    p = ROOT / "infra" / "final_need.json"
+    if not p.exists():
+        raise SystemExit("infra/final_need.json is missing (git pull): refusing to run without the committed quota thresholds")
+    need = json.loads(p.read_text())
+    missing = [f"{c} {pay}" for c, pay, _ in TRAJ if f"{c} {pay}" not in need]
+    if missing:
+        raise SystemExit(f"infra/final_need.json lacks thresholds for {missing}")
+    return {k: int(v) for k, v in need.items()}
 
 
 def done(seed: int, cond: str, pay: str) -> bool:
@@ -52,6 +59,7 @@ def pick_key(need: int, seed: int, traj: str) -> bool:
 
 
 def main(seed: int) -> int:
+    needs = need_table()
     todo = [(c, p, k) for c, p, k in TRAJ if not done(seed, c, p)]
     if not todo:
         print(f"seed {seed}: all four trajectories already recorded")
@@ -60,7 +68,6 @@ def main(seed: int) -> int:
         print("STOP: past the deadline (Fri Dec 4 18:00 local); a NEW seed may not be started")
         return 3
     print(f"seed {seed}: trajectories to run: {[f'{c} {p}' for c, p, _ in todo]}; keys: {json.dumps(K.status())}")
-    needs = need_table()
     for cond, pay, ks in todo:
         name = f"{cond} {pay}"
         if not pick_key(needs[name], seed, name):

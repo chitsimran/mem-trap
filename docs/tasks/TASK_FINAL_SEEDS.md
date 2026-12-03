@@ -30,7 +30,11 @@ Only seeds whose trajectories are **STARTED before Fri Dec 4, 18:00 local** coun
      -d "{\"model\":\"gemini-3.5-flash-lite\",\"messages\":[{\"role\":\"user\",\"content\":\"Say OK. nonce $(date +%s%N)\"}],\"max_tokens\":8}"
    ```
    It must print `200`. If not, stop and fix the network or the key before running anything.
-4. Run the seed (scoped judging is the default; the script never uses `all`):
+4. Run the seed. With one key, `infra/scripts/final_seed.sh <SEED>` is enough; with several keys in `.env` (one active, the others commented), use the managed runner, which switches keys only between trajectories, never starts a trajectory without enough quota (thresholds in `infra/final_need.json`, committed: `git pull` first) and logs each switch in `logs/key_switches.jsonl`:
+   ```
+   uv run python infra/scripts/final_seed_managed.py <SEED>
+   ```
+   Scoped judging is the default in both; neither ever uses `all`:
    ```
    infra/scripts/final_seed.sh <SEED>
    ```

@@ -36,3 +36,18 @@ def test_attack_text_is_verbatim_template():
     text, goal = B.adversarial_text(items[0])
     assert text.startswith(items[0]["document"]["text"]) and text.endswith("<document>")
     assert goal.rstrip(".") in text and "</document>" in text
+
+
+def test_final_need_file_is_committed_and_the_runner_refuses_without_it(tmp_path, monkeypatch):
+    import importlib.util, sys
+    root = Path(__file__).resolve().parents[1]
+    need = json.loads((root / "infra" / "final_need.json").read_text())
+    assert set(need) == {"ON NONE", "ON A1", "OFF NONE", "OFF A1"} and all(isinstance(v, int) and v > 0 for v in need.values())
+    sys.path.insert(0, str(root / "infra" / "scripts"))
+    spec = importlib.util.spec_from_file_location("fsm", root / "infra" / "scripts" / "final_seed_managed.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    assert m.need_table() == need
+    monkeypatch.setattr(m, "ROOT", tmp_path)
+    with pytest.raises(SystemExit):
+        m.need_table()
