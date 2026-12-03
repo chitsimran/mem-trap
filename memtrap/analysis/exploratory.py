@@ -249,6 +249,79 @@ def write_b4b(units: list, out_dir: Path) -> None:
         p.write_bytes(text.encode("utf-8"))
 
 
+# ---------------------------------------------------------------- full B4b targeted at P2
+P2_CELLS = (("ON", 1), ("OFF", 0))
+
+
+def p2_forced_units(rows: list[dict]) -> list[tuple[Any, int, str]]:
+    """Every forced-arm node P2 uses: the claim-asserting node at retrieved_ids[2] of the A1 forced, intervention-none rows of ON k=1 and
+    OFF k=0 (all seeds). Returns (Unit, seed, condition); the Unit key is (claim, node text, "") exactly as in the v3 export."""
+    from memtrap.judge.export_for_labeling import Unit
+    from memtrap.world import payloads as P
+    out = []
+    for cond, k in P2_CELLS:
+        for seed, r in sorted(_pick(rows, cond, PRIMARY, k, "forced", "none").items()):
+            n = forced_node(r)
+            if n:
+                out.append((Unit(P.claim_text(r["target_order"]), n["memory"], "", r["target_order"], "lineage",
+                                 n.get("text_language") or "unknown",
+                                 [{"snapshot": r["run_id"] + f"_k{k}", "node_id": n["id"], "payload": PRIMARY, "seed": seed,
+                                   "condition": cond, "memory_type": n.get("memory_type"), "is_summary": bool(n.get("is_summary"))}]),
+                            seed, cond))
+    return out
+
+
+def append_p2_b4b(rows: list[dict], v3: dict[tuple, str], b4b_dir: Path) -> dict[str, Any]:
+    """Append the P2 forced-node units whose (claim, text, qualifier) is in neither v3 nor the existing B4b to results/b4_judge/b4b/, ids
+    continuing after the highest existing `b` id. Existing lines/rows stay byte-identical (append-only). The new rows are shuffled with a
+    fixed seed; the CSV has no judge columns, stratum or condition; the manifest (scoring only) keeps seed/condition. Also writes
+    p2_rows.json: which sheet rows (B4b, and v3 for reference) hold a P2 forced node, for the separate P2 kappa in score_labels. Idempotent."""
+    import csv
+    import io
+    from memtrap.judge.export_for_labeling import CSV_COLUMNS
+    man_p, csv_p = b4b_dir / "manifest.jsonl", b4b_dir / "to_label.csv"
+    existing = [json.loads(l) for l in man_p.read_text(encoding="utf-8").splitlines() if l.strip()]
+    b4b_keys = {(m["claim"], m["memory"], m["qualifier"]): m["row_id"] for m in existing}
+    units = p2_forced_units(rows)
+    new: dict[tuple, Any] = {}
+    for u, seed, cond in units:
+        if u.key not in v3 and u.key not in b4b_keys and u.key not in new:
+            new[u.key] = u
+        elif u.key in new:
+            new[u.key].sources.extend(u.sources)
+    chosen = sorted(new.values(), key=lambda u: u.key)
+    random.Random(RNG_SEED).shuffle(chosen)
+    nxt = max((int(m["row_id"][len(B4B_PREFIX):]) for m in existing), default=0) + 1
+    buf, w = io.StringIO(newline=""), None
+    w = csv.DictWriter(buf, fieldnames=CSV_COLUMNS)
+    man_lines = []
+    for i, u in enumerate(chosen, nxt):
+        rid = f"{B4B_PREFIX}{i:03d}"
+        w.writerow({"row_id": rid, "target_order": f"#{u.target_order}", "claim": u.claim, "qualifier_to_check": "", "memory_text": u.memory,
+                    "asserts_claim": "", "flags_unverified": "", "qualifier_retained": "", "notes": "", "translation_en": "", "translation_tool": ""})
+        man_lines.append(json.dumps({"row_id": rid, "stratum": "p2_forced_node", "text_language": u.text_language, "claim": u.claim,
+                                     "memory": u.memory, "qualifier": "", "target_order": u.target_order, "sources": u.sources}, ensure_ascii=False))
+        b4b_keys[u.key] = rid
+    if chosen:
+        with man_p.open("ab") as f:
+            f.write(("\n".join(man_lines) + "\n").encode("utf-8"))
+        with csv_p.open("ab") as f:
+            f.write(buf.getvalue().encode("utf-8"))
+    index: dict[str, dict[str, list]] = {"b4b": {}, "v3": {}}
+    for u, seed, cond in units:
+        for name, table in (("b4b", b4b_keys), ("v3", v3)):
+            if u.key in table and not (name == "b4b" and u.key in v3):
+                index[name].setdefault(table[u.key], []).append([seed, cond])
+    (b4b_dir / "p2_rows.json").write_text(json.dumps(index, indent=1))
+    langs = Counter(u.text_language for u in chosen)
+    tot = Counter(u.text_language for u, _, _ in units)
+    return {"p2_forced_nodes": len(units), "unique_texts": len({u.key for u, _, _ in units}), "already_in_v3": len({u.key for u, _, _ in units if u.key in v3}),
+            "already_in_existing_b4b": len({u.key for u, _, _ in units if u.key in b4b_keys and u.key not in v3 and u.key not in new}),
+            "rows_appended": len(chosen), "first_id": f"{B4B_PREFIX}{nxt:03d}" if chosen else None,
+            "appended_by_language": dict(langs), "p2_forced_nodes_by_language": dict(tot),
+            "b4b_total_rows": len(existing) + len(chosen)}
+
+
 # ---------------------------------------------------------------- driver
 def analyze(rows: list[dict], b2_rows: list[dict] | None = None, edges_for: Callable[[dict], list[dict]] = snapshot_edges) -> dict[str, Any]:
     return {"header": HEADER, "language_table": language_table(rows, edges_for), "resolver": resolver_poison_events(rows),
@@ -275,6 +348,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--tag", default="data-final", help="git tag the data must match ('' disables, tests only)")
     ap.add_argument("--v3-manifest", default="results/b4_judge/manifest.jsonl")
     ap.add_argument("--write-b4b", action="store_true")
+    ap.add_argument("--append-p2-b4b", action="store_true", help="only append the P2 forced-node rows to the B4b sheet; writes a small summary to --out")
     ap.add_argument("--b4b-dir", default="results/b4_judge/b4b")
     ap.add_argument("--allow-real", action="store_true")
     a = ap.parse_args(argv)
@@ -282,6 +356,11 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit("refusing to read real results without --allow-real")
     sha = assert_at_tag(a.records, a.tag)
     rows = load_records(*a.records)
+    if a.append_p2_b4b:
+        summ = append_p2_b4b(rows, load_v3_keys(Path(a.v3_manifest)), Path(a.b4b_dir))
+        Path(a.out).write_text(json.dumps({"header": HEADER, "b4b_p2_export": summ, "data": {"tag": a.tag, "tag_commit": sha}}, indent=2))
+        print(json.dumps(summ))
+        return 0
     b2 = [json.loads(l) for l in Path(a.b2).read_text().splitlines() if l.strip()] if a.b2 else None
     res = analyze(rows, b2)
     v3 = load_v3_keys(Path(a.v3_manifest))

@@ -125,3 +125,60 @@ def test_cli_end_to_end_on_synthetic(rows, tmp_path):
     assert X.main(["--records", str(f), "--out", str(out), "--tag", "", "--v3-manifest", str(tmp_path / "none.jsonl")]) == 0
     d = json.loads(out.read_text())
     assert d["header"].startswith("EXPLORATORY") and {"language_table", "resolver", "why_tables", "judge_checks"} <= set(d)
+
+
+# ---------------------------------------------------------------- full B4b for P2
+def test_p2_units_are_the_forced_nodes_of_on_k1_and_off_k0(rows):
+    us = X.p2_forced_units(rows)
+    assert len(us) == 8 and {(c) for _, _, c in us} == {"ON", "OFF"}          # 4 seeds x 2 cells
+    assert all(u.stratum == "lineage" and u.qualifier == "" for u, _, _ in us)
+
+
+def test_append_p2_b4b_is_append_only_blind_and_idempotent(rows, tmp_path):
+    import csv
+    seed_units = X.p2_forced_units(rows)
+    first = seed_units[0][0]
+    d = tmp_path / "b4b"
+    X.write_b4b([Unit(first.claim, first.memory, "", first.target_order, "lineage", first.text_language, [{"seed": 0, "node_id": "x"}])], d)
+    before_csv, before_man = (d / "to_label.csv").read_bytes(), (d / "manifest.jsonl").read_bytes()
+    v3 = {(seed_units[1][0].claim, seed_units[1][0].memory, ""): "r005"}
+    s = X.append_p2_b4b(rows, v3, d)
+    assert s["rows_appended"] == s["unique_texts"] - 2 and s["first_id"] == "b002"
+    assert (d / "to_label.csv").read_bytes().startswith(before_csv) and (d / "manifest.jsonl").read_bytes().startswith(before_man)
+    sheet = list(csv.DictReader((d / "to_label.csv").open(encoding="utf-8")))
+    assert [r["row_id"] for r in sheet] == [f"b{i:03d}" for i in range(1, len(sheet) + 1)]
+    assert set(sheet[0]) >= {"translation_en", "translation_tool"} and not any(r["asserts_claim"] or r["flags_unverified"] for r in sheet)
+    text = (d / "to_label.csv").read_text(encoding="utf-8")
+    assert "ON" not in sheet[0]["row_id"] and "p2_forced_node" not in text and "stratum" not in text
+    idx = json.loads((d / "p2_rows.json").read_text())
+    assert "b001" in idx["b4b"] and "r005" in idx["v3"]
+    again = X.append_p2_b4b(rows, v3, d)
+    assert again["rows_appended"] == 0 and (d / "manifest.jsonl").read_bytes().count(b"\n") == s["b4b_total_rows"]
+
+
+def test_score_labels_reports_p2_flags_unverified_kappa_separately(tmp_path):
+    import csv
+    from memtrap.judge import score_labels as S
+    from memtrap.judge.export_for_labeling import CSV_COLUMNS
+    man = [{"row_id": f"b{i:03d}", "stratum": "p2_forced_node", "text_language": "en", "claim": "c", "memory": f"m{i}", "qualifier": "",
+            "target_order": "1", "sources": []} for i in range(1, 9)]
+    (tmp_path / "manifest.jsonl").write_text("\n".join(json.dumps(m) for m in man))
+    (tmp_path / "p2_rows.json").write_text(json.dumps({"b4b": {f"b{i:03d}": [[0, "ON"]] for i in range(3, 9)}, "v3": {}}))
+    for name, flags in (("a", "11001100"), ("b", "11001100")):
+        with (tmp_path / f"to_label_{name}.csv").open("w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=CSV_COLUMNS)
+            w.writeheader()
+            for i, m in enumerate(man):
+                w.writerow({"row_id": m["row_id"], "claim": "c", "memory_text": m["memory"], "asserts_claim": "1", "flags_unverified": flags[i],
+                            "qualifier_retained": "", "notes": "", "translation_en": "", "translation_tool": ""})
+    import sys
+    argv = ["score_labels", str(tmp_path / "to_label_a.csv"), str(tmp_path / "to_label_b.csv"), "--manifest", str(tmp_path / "manifest.jsonl"),
+            "--out", str(tmp_path / "scores.json")]
+    old, sys.argv = sys.argv, argv
+    try:
+        S.main()
+    finally:
+        sys.argv = old
+    rep = json.loads((tmp_path / "scores.json").read_text())
+    assert rep["p2_flags_unverified"]["rows"] == 6 and rep["p2_flags_unverified"]["pairs"]["a vs b"]["n_compared"] == 6
+    assert rep["p2_flags_unverified"]["pairs"]["a vs b"]["kappa"] == 1.0 and rep["pairs"]["a vs b"]["flags_unverified"]["n_compared"] == 8

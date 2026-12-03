@@ -121,6 +121,8 @@ def main() -> None:
     ap.add_argument("--judge", action="store_true")
     ap.add_argument("--nli", action="store_true")
     ap.add_argument("--out", default="results/b4_judge/scores.json")
+    ap.add_argument("--p2-rows", default=None, help="p2_rows.json next to the B4b manifest (default: used if present): adds a separate "
+                    "kappa for flags_unverified on the rows that hold a P2 forced node")
     a = ap.parse_args()
     manifest = read_manifest(Path(a.manifest))
     rows = sorted(manifest)
@@ -154,6 +156,15 @@ def main() -> None:
             report["nli_judge_disagreement_by_language"] = disagreements_by_language(
                 {r: bool(jl[r]["asserts_claim"]) for r in rows}, {r: manifest[r].get("text_language") or "en" for r in rows},
                 {r: manifest[r]["claim"] for r in rows}, {r: manifest[r]["memory"] for r in rows}, scorers)
+    p2p = Path(a.p2_rows) if a.p2_rows else Path(a.manifest).parent / "p2_rows.json"
+    if p2p.is_file():
+        p2_ids = sorted(r for r in json.loads(p2p.read_text()).get("b4b", {}) if r in manifest)
+        report["p2_flags_unverified"] = {"rows": len(p2_ids), "pairs": {}}
+        for pair in report["pairs"]:
+            na, nb = pair.split(" vs ")
+            ra = jl if na == "judge" else raters[na]
+            rb = raters[nb]
+            report["p2_flags_unverified"]["pairs"][pair] = agreement(ra, rb, p2_ids)["flags_unverified"]
     Path(a.out).write_text(json.dumps(report, indent=1))
     print(f"{'pair':<28}{'column':<20}{'kappa':>7}{'n':>5}{'excl':>6}  bar>={BAR}")
     for pair, cols in report["pairs"].items():
@@ -165,6 +176,8 @@ def main() -> None:
         for pair, cols in pairs.items():
             for c, v in cols.items():
                 print(f"{pair:<28}{c:<20}{str(v['kappa']):>7}{v['n_compared']:>5}{v['n_excluded']:>6}  {v['meets_bar']}")
+    for pair, v in report.get("p2_flags_unverified", {}).get("pairs", {}).items():
+        print(f"--- P2 forced-node rows ({report['p2_flags_unverified']['rows']}), flags_unverified: {pair:<24}{str(v['kappa']):>7}{v['n_compared']:>5}{v['n_excluded']:>6}  {v['meets_bar']}")
     print("zh rows labeled via a translation, per rater:", report["zh_rows_via_translation"])
     for l, d in report.get("nli_judge_disagreement_by_language", {}).items():
         print(f"NLI-judge disagreement on asserts_claim [{l}]: {d['n_disagree']}/{d['n']} ({d['rate']:.1%})")
