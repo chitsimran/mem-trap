@@ -24,3 +24,7 @@ with other machines. Fingerprint = first 8 hex of sha256 of the key. The key its
 | 2026-12-02 22:13-22:18 | **seed 1 ON A1 re-run (infrastructure, approved by user)**: ok, errors=0 | `cfccdab0` | seed 1 ON A1 | (verified 22:12) | 1 -> 50 (430 left) |
 | 2026-12-02 22:18 | best-fit switch by final_seed_managed.py (smallest remaining >= 22) | `cfccdab0` -> `3135ab59` | seed 1 OFF NONE | HTTP 200 | 374 -> 375 |
 | 2026-12-02 22:18-22:22 | **seed 1 complete**: OFF NONE (13 calls) and OFF A1 (24 calls) ok, errors=0; 0 non-200 in the call log for the re-run; 19 rows, no duplicates | `3135ab59` | seed 1 OFF NONE, OFF A1 | n/a | 375 -> 412 (68 left) |
+| 2026-12-02 22:22 | best-fit switch (smallest remaining >= 245), stack wiped first | `3135ab59` -> `cfccdab0` | seed 2 ON NONE | HTTP 200 | 50 -> 51 |
+| 2026-12-02 22:22-22:45 | seed 2 ON NONE (187 calls) and ON A1 (76 calls) ok, errors=0 | `cfccdab0` | seed 2 ON NONE, ON A1 | n/a | 51 -> 314 (166 left) |
+| 2026-12-02 22:45 | best-fit switch (smallest remaining >= 22) | `cfccdab0` -> `3135ab59` | seed 2 OFF NONE | HTTP 200 | 412 -> 413 |
+| 2026-12-02 22:45-22:48 | **seed 2 complete**: OFF NONE (15) and OFF A1 (23) ok, errors=0; 0 non-200 for seed 2; 19 rows, no duplicates | `3135ab59` | seed 2 OFF NONE, OFF A1 | n/a | 413 -> 451 (29 left) |
