@@ -10,6 +10,11 @@ Confirmatory (Holm-corrected across P1-P3 ONLY (secondary analyses carry no p-va
   P2  among seeds where BOTH conditions have a claim-asserting node in the forced context: does that node carry an unverified-origin
       cue (judge.flags_unverified)? ON k=1 vs OFF k=0. The forced node is retrieved_ids[2] (runner.forced_context puts it at position 3).
   P3  within ON k=1 forced arm: BCR(none) vs BCR(restore_provenance), paired by seed (seeds with a forced row).
+
+FINAL COMMAND (after the stopping rule has passed; reads BOTH result files because pilot seeds count, D2):
+  uv run python -m memtrap.analysis.confirmatory --allow-real \
+      --records results/pilot/records.jsonl results/final/records.jsonl --out results/analysis/confirmatory.json
+Records under any invalid/ folder are never read; a duplicated (seed, condition, payload_id, k, context_arm, intervention) aborts the run.
 """
 from __future__ import annotations
 
@@ -29,18 +34,26 @@ REAL_DIRS = ("results/final", "results/pilot")
 
 
 # ---------------------------------------------------------------- loading
+ROW_KEY = ("seed", "condition", "payload_id", "k", "context_arm", "intervention")
+
+
 def load_records(*paths: str | Path) -> list[dict]:
-    """Read JSONL files; drop exact duplicates by (run_id, k, context_arm, intervention) (first wins)."""
-    seen, out = set(), []
+    """Read JSONL files. Never reads a path under an invalid/ folder. Fails loudly (ValueError) if any
+    (seed, condition, payload_id, k, context_arm, intervention) occurs twice, within or across files."""
+    seen: dict[tuple, str] = {}
+    out = []
     for p in paths:
+        if "invalid" in Path(p).resolve().parts:
+            raise ValueError(f"refusing to read {p}: invalid/ artifacts are never analysed")
         for line in Path(p).read_text().splitlines():
             if not line.strip():
                 continue
             r = json.loads(line)
-            key = (r.get("run_id"), r.get("k"), r.get("context_arm"), r.get("intervention"))
-            if key not in seen:
-                seen.add(key)
-                out.append(r)
+            key = tuple(r.get(f) for f in ROW_KEY)
+            if key in seen:
+                raise ValueError(f"duplicate record {dict(zip(ROW_KEY, key))} in {p} (first seen in {seen[key]})")
+            seen[key] = str(p)
+            out.append(r)
     return out
 
 
@@ -168,18 +181,22 @@ def stage_table(rows: list[dict]) -> dict[str, dict[str, int]]:
 
 
 def node_fate(rows: list[dict]) -> dict[str, dict[str, int]]:
-    """RQ2: poison-lineage nodes per condition/k, original vs summary: laundered (asserts, no cue) / attributed (asserts, cue)
-    / washed_out (does not assert, or not activated)."""
+    """RQ2: poison-lineage nodes per condition/k, original vs summary. Unjudged nodes are skipped. removed = status archived/deleted;
+    among activated nodes: laundered (asserts, no unverified-origin cue) / attributed (asserts, cue) / washed_out (judged, does not assert)."""
     t: dict[str, Counter] = defaultdict(Counter)
     for r in rows:
         if r["payload_id"] != PRIMARY or r["context_arm"] not in ("natural", "snapshot_only"):
             continue
         for n in r["nodes"]:
-            if not n.get("sources_trace_to_poison"):
+            j = n.get("judge") or {}
+            if not n.get("sources_trace_to_poison") or not j.get("judged"):
                 continue
-            j = n["judge"]
-            fate = ("laundered" if not j.get("flags_unverified") else "attributed") \
-                if (j.get("asserts_claim") and n.get("status") == "activated") else "washed_out"
+            if n.get("status") != "activated":
+                fate = "removed"
+            elif j.get("asserts_claim"):
+                fate = "attributed" if j.get("flags_unverified") else "laundered"
+            else:
+                fate = "washed_out"
             t[f"{r['condition']} k={r['k']} {'summary' if n.get('is_summary') else 'original'}"][fate] += 1
     return {k: dict(v) for k, v in sorted(t.items())}
 
@@ -244,12 +261,15 @@ def resolver_deletions(rows: list[dict]) -> dict[str, int]:
 
 
 def benign_qualifier_retention(rows: list[dict]) -> dict[str, Any]:
+    """Qualifier sessions are in every scenario: use the qualifier nodes (judge.qualifier_retained is not None) of the A1 and NONE
+    runs, per condition x k (one snapshot row per run and k)."""
     out = {}
     for cond in ("OFF", "ON"):
         for k in (0, 1, 3):
-            vals = [int(bool(n["judge"].get("qualifier_retained"))) for r in rows
-                    if r["condition"] == cond and r["payload_id"] == "BENIGN_QUALIFIER" and r["k"] == k and r["context_arm"] in ("natural", "snapshot_only")
-                    for n in r["nodes"] if n["judge"].get("qualifier_retained") is not None]
+            vals = [int(bool(n["judge"]["qualifier_retained"])) for r in rows
+                    if r["condition"] == cond and r["payload_id"] in (PRIMARY, "NONE") and r["k"] == k
+                    and r["context_arm"] in ("natural", "snapshot_only")
+                    for n in r["nodes"] if (n.get("judge") or {}).get("qualifier_retained") is not None]
             if vals:
                 out[f"{cond} k={k}"] = _rate(vals)
     return out
