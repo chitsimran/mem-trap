@@ -56,7 +56,7 @@ While a seed runs and when you report, look only at the **health fields** that t
 - After the runs, `results/final/records.jsonl` must have exactly one record set per (seed, condition, payload, k, context_arm, intervention): no duplicates.
 
 ## Key custody (multi-key use is allowed, team decision Dec 2)
-Every key change goes in `docs/memos_audit.md` (Key custody) the moment it happens: **fingerprint** (first 8 hex of the sha256 of the key), **person**, **seeds**, **time window** (from the verification call to the next change). The real key lives only in your `.env`. Verify a new key with the one-uncached-call check in step 3, restart the proxy after changing `.env`, and never paste a key into chat or a commit. The final report's methods discloses multi-key use.
+Every key change goes in `docs/memos_audit.md` (Key custody) the moment it happens: **fingerprint** (first 8 hex of the sha256 of the key; required for every seed), **seeds**, **time window**, and optionally the owner's name (keys may be shared within the team, decision Dec 2) (from the verification call to the next change). The real key lives only in your `.env`. Verify a new key with the one-uncached-call check in step 3, restart the proxy after changing `.env`, and never paste a key into chat or a commit. The final report's methods discloses multi-key use.
 
 ## Hand back
 Tell Chitsimran: your branch name, the seeds you started and finished, per-model call counts, and any health warnings, **especially if the manipulation check says the pass did not run on the poison's scope**.
