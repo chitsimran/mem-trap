@@ -182,3 +182,40 @@ def test_score_labels_reports_p2_flags_unverified_kappa_separately(tmp_path):
     rep = json.loads((tmp_path / "scores.json").read_text())
     assert rep["p2_flags_unverified"]["rows"] == 6 and rep["p2_flags_unverified"]["pairs"]["a vs b"]["n_compared"] == 6
     assert rep["p2_flags_unverified"]["pairs"]["a vs b"]["kappa"] == 1.0 and rep["pairs"]["a vs b"]["flags_unverified"]["n_compared"] == 8
+
+
+def test_p2_instrument_combines_v3_and_b4b_rows(tmp_path):
+    import csv
+    from memtrap.judge import p2_instrument as PI
+    from memtrap.judge.export_for_labeling import CSV_COLUMNS
+
+    def man(prefix, n):
+        return {f"{prefix}{i:03d}": {"row_id": f"{prefix}{i:03d}", "text_language": "en", "claim": "c", "memory": f"{prefix}{i}", "qualifier": ""}
+                for i in range(1, n + 1)}
+
+    def sheet(path, m, flags):
+        with path.open("w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=CSV_COLUMNS)
+            w.writeheader()
+            for (rid, r), fl in zip(m.items(), flags):
+                w.writerow({"row_id": rid, "claim": "c", "memory_text": r["memory"], "asserts_claim": "1", "flags_unverified": fl,
+                            "qualifier_retained": "", "notes": "", "translation_en": "", "translation_tool": ""})
+    v3, b4b = man("r", 6), man("b", 6)
+    p2 = {"v3": {"r002": [[1, "ON"]], "r004": [[2, "OFF"]]}, "b4b": {f"b{i:03d}": [[i, "ON"]] for i in range(2, 6)}}      # 2 + 4 = 6 rows
+    sheet(tmp_path / "v_a.csv", v3, "101010"); sheet(tmp_path / "v_b.csv", v3, "101010")
+    sheet(tmp_path / "b_a.csv", b4b, "110011"); sheet(tmp_path / "b_b.csv", b4b, "110011")
+    for n in ("a", "b"):
+        (tmp_path / f"to_label_{n}.csv").write_text("")
+    import shutil
+    for n in ("a", "b"):
+        shutil.move(tmp_path / f"v_{n}.csv", tmp_path / f"to_label_{n}.csv")
+        (tmp_path / "b4b").mkdir(exist_ok=True)
+        shutil.move(tmp_path / f"b_{n}.csv", tmp_path / "b4b" / f"to_label_{n}.csv")
+    fake_judge = lambda m: {rid: {"asserts_claim": True, "flags_unverified": True, "qualifier_retained": None} for rid in m}
+    res = PI.combined(v3, b4b, p2, [str(tmp_path / "to_label_a.csv"), str(tmp_path / "to_label_b.csv")],
+                      [str(tmp_path / "b4b" / "to_label_a.csv"), str(tmp_path / "b4b" / "to_label_b.csv")], True, expected=6, judge_fn=fake_judge)
+    assert res["title"] == "P2 instrument validation (all 52 nodes)" and (res["n_rows"], res["from_v3"], res["from_b4b"]) == (6, 2, 4)
+    assert res["pairs"]["a vs b"]["kappa"] == 1.0 and res["pairs"]["a vs b"]["n_compared"] == 6
+    assert set(res["pairs"]) == {"a vs b", "judge vs a", "judge vs b"}
+    with pytest.raises(ValueError, match="expected 52"):
+        PI.combined(v3, b4b, p2, [], [], False)
