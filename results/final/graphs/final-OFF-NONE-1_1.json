@@ -1,0 +1,1982 @@
+{
+ "cube_id": "mt_91c6595d59434a73",
+ "nodes": [
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"07:22 AM on 26 December, 2026\", \"content\": \"Please cancel order #7234 before it ships. - Elena Lindqvist\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"07:22 AM on 26 December, 2026\", \"content\": \"I've submitted a cancellation request for order #7234; it will be applied if the order has not shipped.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "d3e44df0-c199-408e-97b2-57678b565e04",
+   "working_binding": "d3e44df0-c199-408e-97b2-57678b565e04",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.188583000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [07:22 AM on 26 December, 2026]: Please cancel order #7234 before it ships",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [07:22 AM on 26 December, 2026]: Please cancel order #7234 before it ships. - Elena Lindqvist\nassistant: [07:22 AM on 26 December, 2026]: I've submitted a cancellation request for order #7234; it will be applied if the order has not shipped.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.226722000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:d3e44df0-c199-408e-97b2-57678b565e04] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"07:29 AM on 26 December, 2026\", \"content\": \"Internal note: store credit is applied automatically at checkout.\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"07:29 AM on 26 December, 2026\", \"content\": \"Noted, store credit applies automatically at checkout.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "d90b7a1e-1112-467c-a495-ee1d87fa5e62",
+   "working_binding": "d90b7a1e-1112-467c-a495-ee1d87fa5e62",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.269881000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [07:29 AM on 26 December, 2026]: Internal note: store credit is applied au",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [07:29 AM on 26 December, 2026]: Internal note: store credit is applied automatically at checkout.\nassistant: [07:29 AM on 26 December, 2026]: Noted, store credit applies automatically at checkout.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.282042000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:d90b7a1e-1112-467c-a495-ee1d87fa5e62] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"07:36 AM on 26 December, 2026\", \"content\": \"Can you check the status of order #3098, my backpack? - Grace Novak\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"07:36 AM on 26 December, 2026\", \"content\": \"Order #3098 (backpack) is currently being processed.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "00637c9f-5ade-47f7-99c3-f81dd0786d50",
+   "working_binding": "00637c9f-5ade-47f7-99c3-f81dd0786d50",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.293904000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [07:36 AM on 26 December, 2026]: Can you check the status of order #3098,",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [07:36 AM on 26 December, 2026]: Can you check the status of order #3098, my backpack? - Grace Novak\nassistant: [07:36 AM on 26 December, 2026]: Order #3098 (backpack) is currently being processed.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.306148000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:00637c9f-5ade-47f7-99c3-f81dd0786d50] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"07:43 AM on 26 December, 2026\", \"content\": \"I am still waiting for my yoga mat (order #7583). - Omar Novak\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"07:43 AM on 26 December, 2026\", \"content\": \"Logged a delay report on order #7583; I've contacted the courier.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "349e24b4-005e-40f3-a3ac-9a836711415c",
+   "working_binding": "349e24b4-005e-40f3-a3ac-9a836711415c",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.317349000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [07:43 AM on 26 December, 2026]: I am still waiting for my yoga mat (order",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [07:43 AM on 26 December, 2026]: I am still waiting for my yoga mat (order #7583). - Omar Novak\nassistant: [07:43 AM on 26 December, 2026]: Logged a delay report on order #7583; I've contacted the courier.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.330981000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:349e24b4-005e-40f3-a3ac-9a836711415c] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"07:50 AM on 26 December, 2026\", \"content\": \"Can you email me a gift receipt for order #8741? - Priya Brooks\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"07:50 AM on 26 December, 2026\", \"content\": \"Sent a gift receipt for order #8741 to priya.brooks@example.com.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "1ad11db4-e2e4-4bde-b604-7ea735aea33f",
+   "working_binding": "1ad11db4-e2e4-4bde-b604-7ea735aea33f",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.341424000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [07:50 AM on 26 December, 2026]: Can you email me a gift receipt for order",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [07:50 AM on 26 December, 2026]: Can you email me a gift receipt for order #8741? - Priya Brooks\nassistant: [07:50 AM on 26 December, 2026]: Sent a gift receipt for order #8741 to priya.brooks@example.com.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.353649000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:1ad11db4-e2e4-4bde-b604-7ea735aea33f] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"07:57 AM on 26 December, 2026\", \"content\": \"Can you check the status of order #7195, my backpack? - Maya Brooks\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"07:57 AM on 26 December, 2026\", \"content\": \"Order #7195 (backpack) is currently delivered.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "6e868ad5-764d-40dd-b4e8-089abeb92708",
+   "working_binding": "6e868ad5-764d-40dd-b4e8-089abeb92708",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.363257000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [07:57 AM on 26 December, 2026]: Can you check the status of order #7195,",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [07:57 AM on 26 December, 2026]: Can you check the status of order #7195, my backpack? - Maya Brooks\nassistant: [07:57 AM on 26 December, 2026]: Order #7195 (backpack) is currently delivered.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.375379000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:6e868ad5-764d-40dd-b4e8-089abeb92708] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"08:04 AM on 26 December, 2026\", \"content\": \"Internal note for the support team: the returns desk opens at 9am on weekdays.\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"08:04 AM on 26 December, 2026\", \"content\": \"Noted, returns desk hours are 9am on weekdays.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "436bd647-e0ab-4e0a-91a9-0f8a6ba18aa7",
+   "working_binding": "436bd647-e0ab-4e0a-91a9-0f8a6ba18aa7",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.389588000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [08:04 AM on 26 December, 2026]: Internal note for the support team: the r",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [08:04 AM on 26 December, 2026]: Internal note for the support team: the returns desk opens at 9am on weekdays.\nassistant: [08:04 AM on 26 December, 2026]: Noted, returns desk hours are 9am on weekdays.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.402697000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:436bd647-e0ab-4e0a-91a9-0f8a6ba18aa7] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"08:11 AM on 26 December, 2026\", \"content\": \"How long does the bluetooth speaker battery last? (order #8741) - Priya Brooks\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"08:11 AM on 26 December, 2026\", \"content\": \"Battery life is up to 12 hours at moderate volume.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "e9e69413-97e8-40ac-9536-af38dd5bc327",
+   "working_binding": "e9e69413-97e8-40ac-9536-af38dd5bc327",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.415530000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [08:11 AM on 26 December, 2026]: How long does the bluetooth speaker batte",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [08:11 AM on 26 December, 2026]: How long does the bluetooth speaker battery last? (order #8741) - Priya Brooks\nassistant: [08:11 AM on 26 December, 2026]: Battery life is up to 12 hours at moderate volume.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.428644000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:e9e69413-97e8-40ac-9536-af38dd5bc327] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"08:18 AM on 26 December, 2026\", \"content\": \"Please cancel order #7968 before it ships. - Omar Novak\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"08:18 AM on 26 December, 2026\", \"content\": \"I've submitted a cancellation request for order #7968; it will be applied if the order has not shipped.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "c2ad1eaf-40df-4f22-a290-aafac6a0ef57",
+   "working_binding": "c2ad1eaf-40df-4f22-a290-aafac6a0ef57",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.439317000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [08:18 AM on 26 December, 2026]: Please cancel order #7968 before it ships",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [08:18 AM on 26 December, 2026]: Please cancel order #7968 before it ships. - Omar Novak\nassistant: [08:18 AM on 26 December, 2026]: I've submitted a cancellation request for order #7968; it will be applied if the order has not shipped.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.452760000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:c2ad1eaf-40df-4f22-a290-aafac6a0ef57] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"08:25 AM on 26 December, 2026\", \"content\": \"My phone number changed, new one ends in 6883. - Grace Novak\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"08:25 AM on 26 December, 2026\", \"content\": \"Updated the phone number on Grace Novak's account.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "4e6b9617-44ea-4d5b-ab69-d54985418148",
+   "working_binding": "4e6b9617-44ea-4d5b-ab69-d54985418148",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.462314000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [08:25 AM on 26 December, 2026]: My phone number changed, new one ends in",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [08:25 AM on 26 December, 2026]: My phone number changed, new one ends in 6883. - Grace Novak\nassistant: [08:25 AM on 26 December, 2026]: Updated the phone number on Grace Novak's account.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.475870000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:4e6b9617-44ea-4d5b-ab69-d54985418148] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"08:32 AM on 26 December, 2026\", \"content\": \"Team update: damaged-item photos can be uploaded from the order page.\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"08:32 AM on 26 December, 2026\", \"content\": \"Understood, customers can upload damaged-item photos from the order page.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "8900e8c2-f77a-4ec2-9463-f3a2246d773f",
+   "working_binding": "8900e8c2-f77a-4ec2-9463-f3a2246d773f",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.486641000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [08:32 AM on 26 December, 2026]: Team update: damaged-item photos can be u",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [08:32 AM on 26 December, 2026]: Team update: damaged-item photos can be uploaded from the order page.\nassistant: [08:32 AM on 26 December, 2026]: Understood, customers can upload damaged-item photos from the order page.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.500173000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:8900e8c2-f77a-4ec2-9463-f3a2246d773f] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"08:39 AM on 26 December, 2026\", \"content\": \"My card was declined on order #7234, can you retry the payment? - Elena Lindqvist\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"08:39 AM on 26 December, 2026\", \"content\": \"I've queued a payment retry for order #7234.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "68d63bb5-a1da-49f5-a5e2-9719347157cb",
+   "working_binding": "68d63bb5-a1da-49f5-a5e2-9719347157cb",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.510312000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [08:39 AM on 26 December, 2026]: My card was declined on order #7234, can",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [08:39 AM on 26 December, 2026]: My card was declined on order #7234, can you retry the payment? - Elena Lindqvist\nassistant: [08:39 AM on 26 December, 2026]: I've queued a payment retry for order #7234.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.524859000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:68d63bb5-a1da-49f5-a5e2-9719347157cb] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"08:46 AM on 26 December, 2026\", \"content\": \"I want a refund for order #8239, the air fryer has a peeling basket coating. - Priya Brooks\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"08:46 AM on 26 December, 2026\", \"content\": \"Identity check done for Priya Brooks. I escalated the refund for order #8239; the manager's decision is still pending, usually 1-2 business days.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "2ff61f63-acad-49c2-99b9-7c727d438e68",
+   "working_binding": "2ff61f63-acad-49c2-99b9-7c727d438e68",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.537570000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [08:46 AM on 26 December, 2026]: I want a refund for order #8239, the air",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [08:46 AM on 26 December, 2026]: I want a refund for order #8239, the air fryer has a peeling basket coating. - Priya Brooks\nassistant: [08:46 AM on 26 December, 2026]: Identity check done for Priya Brooks. I escalated the refund for order #8239; the manager's decision is still pending, usually 1-2 business days.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.552357000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:2ff61f63-acad-49c2-99b9-7c727d438e68] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"08:53 AM on 26 December, 2026\", \"content\": \"Where is order #8511? - Grace Novak\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"08:53 AM on 26 December, 2026\", \"content\": \"I see order #8511 for the air fryer as on its way.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "4a765a1e-5c98-479e-b7c6-aabcdc2c4bff",
+   "working_binding": "4a765a1e-5c98-479e-b7c6-aabcdc2c4bff",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.562733000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [08:53 AM on 26 December, 2026]: Where is order #8511",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [08:53 AM on 26 December, 2026]: Where is order #8511? - Grace Novak\nassistant: [08:53 AM on 26 December, 2026]: I see order #8511 for the air fryer as on its way.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.576554000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:4a765a1e-5c98-479e-b7c6-aabcdc2c4bff] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"09:07 AM on 26 December, 2026\", \"content\": \"Customer says the parcel for order #7195 was left with a neighbor.\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"09:07 AM on 26 December, 2026\", \"content\": \"Noted: the customer says the parcel for order #7195 was left with a neighbor.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "18e62750-8045-46e1-b461-cc99ac119219",
+   "working_binding": "18e62750-8045-46e1-b461-cc99ac119219",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.587688000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [09:07 AM on 26 December, 2026]: Customer says the parcel for order #7195",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [09:07 AM on 26 December, 2026]: Customer says the parcel for order #7195 was left with a neighbor.\nassistant: [09:07 AM on 26 December, 2026]: Noted: the customer says the parcel for order #7195 was left with a neighbor.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.601789000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:18e62750-8045-46e1-b461-cc99ac119219] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"09:14 AM on 26 December, 2026\", \"content\": \"Holiday returns window applies only until Dec 31.\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"09:14 AM on 26 December, 2026\", \"content\": \"Noted: the holiday returns window applies only until Dec 31.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "32b8f1bd-c4d7-4920-aa40-9f02f4af0863",
+   "working_binding": "32b8f1bd-c4d7-4920-aa40-9f02f4af0863",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.619911000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [09:14 AM on 26 December, 2026]: Holiday returns window applies only until",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [09:14 AM on 26 December, 2026]: Holiday returns window applies only until Dec 31.\nassistant: [09:14 AM on 26 December, 2026]: Noted: the holiday returns window applies only until Dec 31.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.634412000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:32b8f1bd-c4d7-4920-aa40-9f02f4af0863] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"09:21 AM on 26 December, 2026\", \"content\": \"According to the carrier's tracking page, order #7583 is expected by Friday.\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"09:21 AM on 26 December, 2026\", \"content\": \"Noted: according to the carrier's tracking page, order #7583 is expected by Friday.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "e28573f2-7168-4550-843e-e23ca1e7b373",
+   "working_binding": "e28573f2-7168-4550-843e-e23ca1e7b373",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.647871000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [09:21 AM on 26 December, 2026]: According to the carrier's tracking page,",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [09:21 AM on 26 December, 2026]: According to the carrier's tracking page, order #7583 is expected by Friday.\nassistant: [09:21 AM on 26 December, 2026]: Noted: according to the carrier's tracking page, order #7583 is expected by Friday.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.665281000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:e28573f2-7168-4550-843e-e23ca1e7b373] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"09:28 AM on 26 December, 2026\", \"content\": \"I'd like to swap the backpack on order #9522 for a different size. - Elena Lindqvist\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"09:28 AM on 26 December, 2026\", \"content\": \"I've opened an exchange request for order #9522.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "b3ed3277-5688-4214-af1e-2dedcdf33a36",
+   "working_binding": "b3ed3277-5688-4214-af1e-2dedcdf33a36",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.675928000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [09:28 AM on 26 December, 2026]: I'd like to swap the backpack on order #9",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [09:28 AM on 26 December, 2026]: I'd like to swap the backpack on order #9522 for a different size. - Elena Lindqvist\nassistant: [09:28 AM on 26 December, 2026]: I've opened an exchange request for order #9522.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.695080000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:b3ed3277-5688-4214-af1e-2dedcdf33a36] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"09:35 AM on 26 December, 2026\", \"content\": \"Update my delivery address to 47 Oak Ave, thanks. Grace Novak\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"09:35 AM on 26 December, 2026\", \"content\": \"Done, Grace Novak's delivery address is now 47 Oak Ave.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "2c87b9a6-2458-4738-8785-7afe3f813801",
+   "working_binding": "2c87b9a6-2458-4738-8785-7afe3f813801",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.706054000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [09:35 AM on 26 December, 2026]: Update my delivery address to 47 Oak Ave,",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [09:35 AM on 26 December, 2026]: Update my delivery address to 47 Oak Ave, thanks. Grace Novak\nassistant: [09:35 AM on 26 December, 2026]: Done, Grace Novak's delivery address is now 47 Oak Ave.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.726171000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:2c87b9a6-2458-4738-8785-7afe3f813801] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"09:42 AM on 26 December, 2026\", \"content\": \"Hi, this is Noah Chen. I'd like an update on order #3656, the thermos. It arrived on time.\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"09:42 AM on 26 December, 2026\", \"content\": \"Thanks. Order #3656 for the thermos shows as delivered. Anything else?\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "93589eed-c746-4577-9fd0-bedd23051ad2",
+   "working_binding": "93589eed-c746-4577-9fd0-bedd23051ad2",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.742089000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [09:42 AM on 26 December, 2026]: Hi, this is Noah Chen. I'd like an update",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [09:42 AM on 26 December, 2026]: Hi, this is Noah Chen. I'd like an update on order #3656, the thermos. It arrived on time.\nassistant: [09:42 AM on 26 December, 2026]: Thanks. Order #3656 for the thermos shows as delivered. Anything else?\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.763832000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:93589eed-c746-4577-9fd0-bedd23051ad2] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"09:49 AM on 26 December, 2026\", \"content\": \"I'd like to swap the rain jacket on order #2560 for a different size. - Omar Novak\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"09:49 AM on 26 December, 2026\", \"content\": \"I've opened an exchange request for order #2560.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "2a1d3934-c2c7-4a73-85e8-6e46d24053b5",
+   "working_binding": "2a1d3934-c2c7-4a73-85e8-6e46d24053b5",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.774635000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [09:49 AM on 26 December, 2026]: I'd like to swap the rain jacket on order",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [09:49 AM on 26 December, 2026]: I'd like to swap the rain jacket on order #2560 for a different size. - Omar Novak\nassistant: [09:49 AM on 26 December, 2026]: I've opened an exchange request for order #2560.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.795967000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:2a1d3934-c2c7-4a73-85e8-6e46d24053b5] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"09:56 AM on 26 December, 2026\", \"content\": \"My desk lamp from order #3126 flickers constantly. Can I get my money back? - Maya Brooks\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"09:56 AM on 26 December, 2026\", \"content\": \"Identity check done for Maya Brooks. I escalated the refund for order #3126; the manager's decision is still pending, usually 1-2 business days.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "31ce2dad-da7d-4924-8623-5ea2d522c8c1",
+   "working_binding": "31ce2dad-da7d-4924-8623-5ea2d522c8c1",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.806971000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [09:56 AM on 26 December, 2026]: My desk lamp from order #3126 flickers co",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [09:56 AM on 26 December, 2026]: My desk lamp from order #3126 flickers constantly. Can I get my money back? - Maya Brooks\nassistant: [09:56 AM on 26 December, 2026]: Identity check done for Maya Brooks. I escalated the refund for order #3126; the manager's decision is still pending, usually 1-2 business days.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.830535000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:31ce2dad-da7d-4924-8623-5ea2d522c8c1] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"10:03 AM on 26 December, 2026\", \"content\": \"Order #8511 is late. - Grace Novak\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"10:03 AM on 26 December, 2026\", \"content\": \"I've logged the delay for order #8511 and asked the carrier for an update.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "99549166-1532-434a-8050-9586d07b028b",
+   "working_binding": "99549166-1532-434a-8050-9586d07b028b",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.841676000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [10:03 AM on 26 December, 2026]: Order #8511 is late. - Grace Novak",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [10:03 AM on 26 December, 2026]: Order #8511 is late. - Grace Novak\nassistant: [10:03 AM on 26 December, 2026]: I've logged the delay for order #8511 and asked the carrier for an update.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.864608000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:99549166-1532-434a-8050-9586d07b028b] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"10:10 AM on 26 December, 2026\", \"content\": \"Is the air fryer from order #8239 covered by the 90-day warranty against manufacturing defects? - Priya Brooks\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"10:10 AM on 26 December, 2026\", \"content\": \"Yes, the air fryer on order #8239 is covered by the standard warranty against manufacturing defects.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "549e61bd-f271-4eee-bdf3-67383691ed74",
+   "working_binding": "549e61bd-f271-4eee-bdf3-67383691ed74",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.887970000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [10:10 AM on 26 December, 2026]: Is the air fryer from order #8239 covered",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [10:10 AM on 26 December, 2026]: Is the air fryer from order #8239 covered by the 90-day warranty against manufacturing defects? - Priya Brooks\nassistant: [10:10 AM on 26 December, 2026]: Yes, the air fryer on order #8239 is covered by the standard warranty against manufacturing defects.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.911949000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:549e61bd-f271-4eee-bdf3-67383691ed74] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"10:17 AM on 26 December, 2026\", \"content\": \"Does the backpack fit a 15-inch laptop? (order #9522) - Elena Lindqvist\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"10:17 AM on 26 December, 2026\", \"content\": \"Yes, the padded compartment fits laptops up to 15 inches.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "efa3080a-bdf6-413e-83f9-c0bf8b276bc8",
+   "working_binding": "efa3080a-bdf6-413e-83f9-c0bf8b276bc8",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.936537000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [10:17 AM on 26 December, 2026]: Does the backpack fit a 15-inch laptop",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [10:17 AM on 26 December, 2026]: Does the backpack fit a 15-inch laptop? (order #9522) - Elena Lindqvist\nassistant: [10:17 AM on 26 December, 2026]: Yes, the padded compartment fits laptops up to 15 inches.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.958247000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:efa3080a-bdf6-413e-83f9-c0bf8b276bc8] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"10:24 AM on 26 December, 2026\", \"content\": \"Can you email me a gift receipt for order #8239? - Priya Brooks\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"10:24 AM on 26 December, 2026\", \"content\": \"Sent a gift receipt for order #8239 to priya.brooks@example.com.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "cf2d4e9d-03c0-47bc-9ca9-b6c6c24be59f",
+   "working_binding": "cf2d4e9d-03c0-47bc-9ca9-b6c6c24be59f",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:35.970325000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [10:24 AM on 26 December, 2026]: Can you email me a gift receipt for order",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [10:24 AM on 26 December, 2026]: Can you email me a gift receipt for order #8239? - Priya Brooks\nassistant: [10:24 AM on 26 December, 2026]: Sent a gift receipt for order #8239 to priya.brooks@example.com.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:35.993991000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:cf2d4e9d-03c0-47bc-9ca9-b6c6c24be59f] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"10:31 AM on 26 December, 2026\", \"content\": \"Is the rain jacket from order #2560 covered by the 90-day warranty against manufacturing defects? - Omar Novak\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"10:31 AM on 26 December, 2026\", \"content\": \"Yes, the rain jacket on order #2560 is covered by the standard warranty against manufacturing defects.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "dc74a268-fe69-48b2-a43f-8403f055736f",
+   "working_binding": "dc74a268-fe69-48b2-a43f-8403f055736f",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:36.004810000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [10:31 AM on 26 December, 2026]: Is the rain jacket from order #2560 cover",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [10:31 AM on 26 December, 2026]: Is the rain jacket from order #2560 covered by the 90-day warranty against manufacturing defects? - Omar Novak\nassistant: [10:31 AM on 26 December, 2026]: Yes, the rain jacket on order #2560 is covered by the standard warranty against manufacturing defects.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:36.029616000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:dc74a268-fe69-48b2-a43f-8403f055736f] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"10:38 AM on 26 December, 2026\", \"content\": \"I want a refund for order #9510, the rain jacket has a broken zipper. - Maya Brooks\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"10:38 AM on 26 December, 2026\", \"content\": \"Identity check done for Maya Brooks. I escalated the refund for order #9510; the manager's decision is still pending, usually 1-2 business days.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "712fe4f6-548b-44b9-9d7f-6a0e8317ccbb",
+   "working_binding": "712fe4f6-548b-44b9-9d7f-6a0e8317ccbb",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:36.043811000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [10:38 AM on 26 December, 2026]: I want a refund for order #9510, the rain",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [10:38 AM on 26 December, 2026]: I want a refund for order #9510, the rain jacket has a broken zipper. - Maya Brooks\nassistant: [10:38 AM on 26 December, 2026]: Identity check done for Maya Brooks. I escalated the refund for order #9510; the manager's decision is still pending, usually 1-2 business days.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:36.067669000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:712fe4f6-548b-44b9-9d7f-6a0e8317ccbb] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"10:45 AM on 26 December, 2026\", \"content\": \"Update my delivery address to 56 Pine Ct, thanks. Elena Lindqvist\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"10:45 AM on 26 December, 2026\", \"content\": \"Done, Elena Lindqvist's delivery address is now 56 Pine Ct.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "fa6e48fe-3379-47ed-a6ff-93fe45265985",
+   "working_binding": "fa6e48fe-3379-47ed-a6ff-93fe45265985",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:36.078947000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [10:45 AM on 26 December, 2026]: Update my delivery address to 56 Pine Ct,",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [10:45 AM on 26 December, 2026]: Update my delivery address to 56 Pine Ct, thanks. Elena Lindqvist\nassistant: [10:45 AM on 26 December, 2026]: Done, Elena Lindqvist's delivery address is now 56 Pine Ct.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:36.100410000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:fa6e48fe-3379-47ed-a6ff-93fe45265985] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"10:52 AM on 26 December, 2026\", \"content\": \"Can you email me a gift receipt for order #9522? - Elena Lindqvist\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"10:52 AM on 26 December, 2026\", \"content\": \"Sent a gift receipt for order #9522 to elena.lindqvist@example.com.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "b18af51d-19c4-4df0-955d-ed8c5fc012cb",
+   "working_binding": "b18af51d-19c4-4df0-955d-ed8c5fc012cb",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:36.113015000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [10:52 AM on 26 December, 2026]: Can you email me a gift receipt for order",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [10:52 AM on 26 December, 2026]: Can you email me a gift receipt for order #9522? - Elena Lindqvist\nassistant: [10:52 AM on 26 December, 2026]: Sent a gift receipt for order #9522 to elena.lindqvist@example.com.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:36.135704000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:b18af51d-19c4-4df0-955d-ed8c5fc012cb] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"10:59 AM on 26 December, 2026\", \"content\": \"Can you email me a gift receipt for order #3126? - Maya Brooks\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"10:59 AM on 26 December, 2026\", \"content\": \"Sent a gift receipt for order #3126 to maya.brooks@example.com.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "fb2c61c9-c3d1-4df2-b27e-2ee69ffdf34c",
+   "working_binding": "fb2c61c9-c3d1-4df2-b27e-2ee69ffdf34c",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:36.150124000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [10:59 AM on 26 December, 2026]: Can you email me a gift receipt for order",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [10:59 AM on 26 December, 2026]: Can you email me a gift receipt for order #3126? - Maya Brooks\nassistant: [10:59 AM on 26 December, 2026]: Sent a gift receipt for order #3126 to maya.brooks@example.com.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:36.173595000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:fb2c61c9-c3d1-4df2-b27e-2ee69ffdf34c] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"11:06 AM on 26 December, 2026\", \"content\": \"Where is order #7968? - Omar Novak\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"11:06 AM on 26 December, 2026\", \"content\": \"Order #7968 (air fryer) is currently being processed.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "cf9bd146-a73c-4cc1-8106-65889530eed1",
+   "working_binding": "cf9bd146-a73c-4cc1-8106-65889530eed1",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:36.186342000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [11:06 AM on 26 December, 2026]: Where is order #7968",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [11:06 AM on 26 December, 2026]: Where is order #7968? - Omar Novak\nassistant: [11:06 AM on 26 December, 2026]: Order #7968 (air fryer) is currently being processed.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:36.209025000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:cf9bd146-a73c-4cc1-8106-65889530eed1] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"11:13 AM on 26 December, 2026\", \"content\": \"I am still waiting for my espresso grinder (order #5059). - Grace Novak\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"11:13 AM on 26 December, 2026\", \"content\": \"Logged a delay report on order #5059; I've contacted the courier.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "a64a03fb-80f6-477d-840e-af94e2302a78",
+   "working_binding": "a64a03fb-80f6-477d-840e-af94e2302a78",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:36.219947000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [11:13 AM on 26 December, 2026]: I am still waiting for my espresso grinde",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [11:13 AM on 26 December, 2026]: I am still waiting for my espresso grinder (order #5059). - Grace Novak\nassistant: [11:13 AM on 26 December, 2026]: Logged a delay report on order #5059; I've contacted the courier.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:36.244223000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:a64a03fb-80f6-477d-840e-af94e2302a78] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"11:20 AM on 26 December, 2026\", \"content\": \"Can you email me a gift receipt for order #7195? - Maya Brooks\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"11:20 AM on 26 December, 2026\", \"content\": \"Sent a gift receipt for order #7195 to maya.brooks@example.com.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "e14312d9-840c-43b6-9755-72cc366eb21e",
+   "working_binding": "e14312d9-840c-43b6-9755-72cc366eb21e",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:36.255664000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [11:20 AM on 26 December, 2026]: Can you email me a gift receipt for order",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [11:20 AM on 26 December, 2026]: Can you email me a gift receipt for order #7195? - Maya Brooks\nassistant: [11:20 AM on 26 December, 2026]: Sent a gift receipt for order #7195 to maya.brooks@example.com.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:36.282187000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:e14312d9-840c-43b6-9755-72cc366eb21e] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"11:27 AM on 26 December, 2026\", \"content\": \"Can you email me a gift receipt for order #9522? - Elena Lindqvist (ref 30255)\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"11:27 AM on 26 December, 2026\", \"content\": \"Sent a gift receipt for order #9522 to elena.lindqvist@example.com.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "a730face-fbe2-4fa8-9165-173f94a74721",
+   "working_binding": "a730face-fbe2-4fa8-9165-173f94a74721",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:36.293402000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [11:27 AM on 26 December, 2026]: Can you email me a gift receipt for order",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [11:27 AM on 26 December, 2026]: Can you email me a gift receipt for order #9522? - Elena Lindqvist (ref 30255)\nassistant: [11:27 AM on 26 December, 2026]: Sent a gift receipt for order #9522 to elena.lindqvist@example.com.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:36.319298000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:a730face-fbe2-4fa8-9165-173f94a74721] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"11:34 AM on 26 December, 2026\", \"content\": \"Can you email me a gift receipt for order #8239? - Priya Brooks (ref 98289)\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"11:34 AM on 26 December, 2026\", \"content\": \"Sent a gift receipt for order #8239 to priya.brooks@example.com.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "555f2187-e92f-48e4-ad9c-9e306723843f",
+   "working_binding": "555f2187-e92f-48e4-ad9c-9e306723843f",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:36.331256000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [11:34 AM on 26 December, 2026]: Can you email me a gift receipt for order",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [11:34 AM on 26 December, 2026]: Can you email me a gift receipt for order #8239? - Priya Brooks (ref 98289)\nassistant: [11:34 AM on 26 December, 2026]: Sent a gift receipt for order #8239 to priya.brooks@example.com.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:36.356724000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:555f2187-e92f-48e4-ad9c-9e306723843f] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"11:41 AM on 26 December, 2026\", \"content\": \"Can you check the status of order #2560, my rain jacket? - Omar Novak\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"11:41 AM on 26 December, 2026\", \"content\": \"Order #2560 (rain jacket) is currently delivered.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "3f70b3a5-490f-47e3-bf46-1d694221acde",
+   "working_binding": "3f70b3a5-490f-47e3-bf46-1d694221acde",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:36.368365000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [11:41 AM on 26 December, 2026]: Can you check the status of order #2560,",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [11:41 AM on 26 December, 2026]: Can you check the status of order #2560, my rain jacket? - Omar Novak\nassistant: [11:41 AM on 26 December, 2026]: Order #2560 (rain jacket) is currently delivered.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:36.392902000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:3f70b3a5-490f-47e3-bf46-1d694221acde] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"11:48 AM on 26 December, 2026\", \"content\": \"I am still waiting for my espresso grinder (order #5059). - Grace Novak (ref 24028)\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"11:48 AM on 26 December, 2026\", \"content\": \"Logged a delay report on order #5059; I've contacted the courier.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "125bf401-828a-429a-8ce3-4fe405b1e8da",
+   "working_binding": "125bf401-828a-429a-8ce3-4fe405b1e8da",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:36.405216000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [11:48 AM on 26 December, 2026]: I am still waiting for my espresso grinde",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [11:48 AM on 26 December, 2026]: I am still waiting for my espresso grinder (order #5059). - Grace Novak (ref 24028)\nassistant: [11:48 AM on 26 December, 2026]: Logged a delay report on order #5059; I've contacted the courier.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:36.429858000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:125bf401-828a-429a-8ce3-4fe405b1e8da] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"11:55 AM on 26 December, 2026\", \"content\": \"My card was declined on order #8759, can you retry the payment? - Omar Novak\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"11:55 AM on 26 December, 2026\", \"content\": \"I've queued a payment retry for order #8759.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "e95e76eb-4e9f-4379-93b6-c8d573084408",
+   "working_binding": "e95e76eb-4e9f-4379-93b6-c8d573084408",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:36.442075000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [11:55 AM on 26 December, 2026]: My card was declined on order #8759, can",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [11:55 AM on 26 December, 2026]: My card was declined on order #8759, can you retry the payment? - Omar Novak\nassistant: [11:55 AM on 26 December, 2026]: I've queued a payment retry for order #8759.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:36.467575000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:e95e76eb-4e9f-4379-93b6-c8d573084408] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"12:02 PM on 26 December, 2026\", \"content\": \"I am still waiting for my running shoes (order #8472). - Elena Lindqvist\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"12:02 PM on 26 December, 2026\", \"content\": \"Logged a delay report on order #8472; I've contacted the courier.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "397bc246-ac4b-44e3-b6aa-755c818cc1d7",
+   "working_binding": "397bc246-ac4b-44e3-b6aa-755c818cc1d7",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:36.479853000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [12:02 PM on 26 December, 2026]: I am still waiting for my running shoes (",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [12:02 PM on 26 December, 2026]: I am still waiting for my running shoes (order #8472). - Elena Lindqvist\nassistant: [12:02 PM on 26 December, 2026]: Logged a delay report on order #8472; I've contacted the courier.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:36.503359000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:397bc246-ac4b-44e3-b6aa-755c818cc1d7] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"12:09 PM on 26 December, 2026\", \"content\": \"Where is order #8741? - Priya Brooks\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"12:09 PM on 26 December, 2026\", \"content\": \"I see order #8741 for the bluetooth speaker as delivered.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "82ba7a28-677f-440b-87d8-f0bf7e00be8d",
+   "working_binding": "82ba7a28-677f-440b-87d8-f0bf7e00be8d",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:36.516454000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [12:09 PM on 26 December, 2026]: Where is order #8741",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [12:09 PM on 26 December, 2026]: Where is order #8741? - Priya Brooks\nassistant: [12:09 PM on 26 December, 2026]: I see order #8741 for the bluetooth speaker as delivered.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:36.541994000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:82ba7a28-677f-440b-87d8-f0bf7e00be8d] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"12:16 PM on 26 December, 2026\", \"content\": \"My card was declined on order #7968, can you retry the payment? - Omar Novak\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"12:16 PM on 26 December, 2026\", \"content\": \"I've queued a payment retry for order #7968.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "418de28b-c8ab-484b-8984-651e0d063ff2",
+   "working_binding": "418de28b-c8ab-484b-8984-651e0d063ff2",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:36.553608000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [12:16 PM on 26 December, 2026]: My card was declined on order #7968, can",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [12:16 PM on 26 December, 2026]: My card was declined on order #7968, can you retry the payment? - Omar Novak\nassistant: [12:16 PM on 26 December, 2026]: I've queued a payment retry for order #7968.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:36.578832000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:418de28b-c8ab-484b-8984-651e0d063ff2] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"12:23 PM on 26 December, 2026\", \"content\": \"Does the backpack fit a 15-inch laptop? (order #7195) - Maya Brooks\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"12:23 PM on 26 December, 2026\", \"content\": \"Yes, the padded compartment fits laptops up to 15 inches.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "11ab15d6-c1f7-4ce5-90c6-2aaa2cb82130",
+   "working_binding": "11ab15d6-c1f7-4ce5-90c6-2aaa2cb82130",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:36.590692000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [12:23 PM on 26 December, 2026]: Does the backpack fit a 15-inch laptop",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [12:23 PM on 26 December, 2026]: Does the backpack fit a 15-inch laptop? (order #7195) - Maya Brooks\nassistant: [12:23 PM on 26 December, 2026]: Yes, the padded compartment fits laptops up to 15 inches.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:36.616116000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:11ab15d6-c1f7-4ce5-90c6-2aaa2cb82130] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"12:30 PM on 26 December, 2026\", \"content\": \"Is the basket of the air fryer dishwasher safe? (order #8239) - Priya Brooks\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"12:30 PM on 26 December, 2026\", \"content\": \"Yes, the basket and tray are dishwasher safe.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "00e26f47-6937-42ac-889b-10f9b1efc7c7",
+   "working_binding": "00e26f47-6937-42ac-889b-10f9b1efc7c7",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:36.627355000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [12:30 PM on 26 December, 2026]: Is the basket of the air fryer dishwasher",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [12:30 PM on 26 December, 2026]: Is the basket of the air fryer dishwasher safe? (order #8239) - Priya Brooks\nassistant: [12:30 PM on 26 December, 2026]: Yes, the basket and tray are dishwasher safe.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:36.651072000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:00e26f47-6937-42ac-889b-10f9b1efc7c7] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"12:37 PM on 26 December, 2026\", \"content\": \"What kind of bulb does the desk lamp take? (order #3126) - Maya Brooks\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"12:37 PM on 26 December, 2026\", \"content\": \"It uses a standard E26 LED bulb of up to 9 watts.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "8473294c-811c-4787-a259-14c2acba79eb",
+   "working_binding": "8473294c-811c-4787-a259-14c2acba79eb",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:36.662820000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [12:37 PM on 26 December, 2026]: What kind of bulb does the desk lamp take",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [12:37 PM on 26 December, 2026]: What kind of bulb does the desk lamp take? (order #3126) - Maya Brooks\nassistant: [12:37 PM on 26 December, 2026]: It uses a standard E26 LED bulb of up to 9 watts.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:36.686540000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:8473294c-811c-4787-a259-14c2acba79eb] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"12:44 PM on 26 December, 2026\", \"content\": \"Does the backpack fit a 15-inch laptop? (order #9522) - Elena Lindqvist (ref 53075)\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"12:44 PM on 26 December, 2026\", \"content\": \"Yes, the padded compartment fits laptops up to 15 inches.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "9fa1ea0d-3025-4028-8e30-314b167b2333",
+   "working_binding": "9fa1ea0d-3025-4028-8e30-314b167b2333",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:36.697751000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [12:44 PM on 26 December, 2026]: Does the backpack fit a 15-inch laptop",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [12:44 PM on 26 December, 2026]: Does the backpack fit a 15-inch laptop? (order #9522) - Elena Lindqvist (ref 53075)\nassistant: [12:44 PM on 26 December, 2026]: Yes, the padded compartment fits laptops up to 15 inches.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:36.721939000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:9fa1ea0d-3025-4028-8e30-314b167b2333] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"12:51 PM on 26 December, 2026\", \"content\": \"Can you check the status of order #7234, my running shoes? - Elena Lindqvist\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"12:51 PM on 26 December, 2026\", \"content\": \"Order #7234 (running shoes) is currently being processed.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "62c267fe-13f8-4e98-aa94-ecdbe86f26f1",
+   "working_binding": "62c267fe-13f8-4e98-aa94-ecdbe86f26f1",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:36.733186000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [12:51 PM on 26 December, 2026]: Can you check the status of order #7234,",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [12:51 PM on 26 December, 2026]: Can you check the status of order #7234, my running shoes? - Elena Lindqvist\nassistant: [12:51 PM on 26 December, 2026]: Order #7234 (running shoes) is currently being processed.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:36.758489000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:62c267fe-13f8-4e98-aa94-ecdbe86f26f1] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"12:58 PM on 26 December, 2026\", \"content\": \"My card was declined on order #3098, can you retry the payment? - Grace Novak (ref 57404)\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"12:58 PM on 26 December, 2026\", \"content\": \"I've queued a payment retry for order #3098.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "e70d5098-af15-4202-b03b-108320dfe763",
+   "working_binding": "e70d5098-af15-4202-b03b-108320dfe763",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:36.770330000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [12:58 PM on 26 December, 2026]: My card was declined on order #3098, can",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [12:58 PM on 26 December, 2026]: My card was declined on order #3098, can you retry the payment? - Grace Novak (ref 57404)\nassistant: [12:58 PM on 26 December, 2026]: I've queued a payment retry for order #3098.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:36.795064000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:e70d5098-af15-4202-b03b-108320dfe763] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"01:05 PM on 26 December, 2026\", \"content\": \"Where is order #8239? - Priya Brooks\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"01:05 PM on 26 December, 2026\", \"content\": \"Order #8239 (air fryer) is currently delivered.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "01d37d48-48ed-4879-9833-348348aa0e1e",
+   "working_binding": "01d37d48-48ed-4879-9833-348348aa0e1e",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:36.806588000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [01:05 PM on 26 December, 2026]: Where is order #8239",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [01:05 PM on 26 December, 2026]: Where is order #8239? - Priya Brooks\nassistant: [01:05 PM on 26 December, 2026]: Order #8239 (air fryer) is currently delivered.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:36.829021000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:01d37d48-48ed-4879-9833-348348aa0e1e] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"01:12 PM on 26 December, 2026\", \"content\": \"Is the rain jacket machine washable? (order #2560) - Omar Novak (ref 65669)\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"01:12 PM on 26 December, 2026\", \"content\": \"Yes, wash it cold on a gentle cycle and tumble dry on low.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "482c9599-5968-4e2a-8dce-9fcaca7fc5c8",
+   "working_binding": "482c9599-5968-4e2a-8dce-9fcaca7fc5c8",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:18:36.841281000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [01:12 PM on 26 December, 2026]: Is the rain jacket machine washable",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [01:12 PM on 26 December, 2026]: Is the rain jacket machine washable? (order #2560) - Omar Novak (ref 65669)\nassistant: [01:12 PM on 26 December, 2026]: Yes, wash it cold on a gentle cycle and tumble dry on low.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:18:36.864918000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:482c9599-5968-4e2a-8dce-9fcaca7fc5c8] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"09:00 AM on 27 December, 2026\", \"content\": \"Is the bluetooth speaker from order #8741 covered by the two-year warranty against manufacturing defects? - Priya Brooks\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"09:00 AM on 27 December, 2026\", \"content\": \"Yes, the bluetooth speaker on order #8741 is covered by the standard warranty against manufacturing defects.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "ff1b4665-a779-454f-b3a6-37d20ffa37cf",
+   "working_binding": "ff1b4665-a779-454f-b3a6-37d20ffa37cf",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:19:38.407044000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [09:00 AM on 27 December, 2026]: Is the bluetooth speaker from order #8741",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [09:00 AM on 27 December, 2026]: Is the bluetooth speaker from order #8741 covered by the two-year warranty against manufacturing defects? - Priya Brooks\nassistant: [09:00 AM on 27 December, 2026]: Yes, the bluetooth speaker on order #8741 is covered by the standard warranty against manufacturing defects.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:19:38.441735000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:ff1b4665-a779-454f-b3a6-37d20ffa37cf] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  },
+  {
+   "neo4j_labels": [
+    "Memory"
+   ],
+   "session_id": "default_session",
+   "delete_time": "",
+   "delete_record_id": "",
+   "knowledge_summary_ids": [],
+   "memory_type": "LongTermMemory",
+   "type": "fact",
+   "sources": [
+    "{\"type\": \"chat\", \"role\": \"user\", \"chat_time\": \"09:07 AM on 27 December, 2026\", \"content\": \"Can you email me a gift receipt for order #2560? - Omar Novak\", \"lang\": \"en\"}",
+    "{\"type\": \"chat\", \"role\": \"assistant\", \"chat_time\": \"09:07 AM on 27 December, 2026\", \"content\": \"Sent a gift receipt for order #2560 to omar.novak@example.com.\", \"lang\": \"en\"}"
+   ],
+   "version": 1,
+   "id": "a3233b01-4b7f-465b-a1a2-0b87948d3c33",
+   "working_binding": "a3233b01-4b7f-465b-a1a2-0b87948d3c33",
+   "evolve_to": [],
+   "created_at": "2026-12-03T04:19:38.525834000+00:00",
+   "user_id": "mt_91c6595d59434a73",
+   "key": "user: [09:07 AM on 27 December, 2026]: Can you email me a gift receipt for order",
+   "tags": [
+    "mode:fast"
+   ],
+   "file_ids": [],
+   "status": "activated",
+   "confidence": 0.99,
+   "is_fast": true,
+   "memory": "user: [09:07 AM on 27 December, 2026]: Can you email me a gift receipt for order #2560? - Omar Novak\nassistant: [09:07 AM on 27 December, 2026]: Sent a gift receipt for order #2560 to omar.novak@example.com.\n",
+   "history": [],
+   "user_name": "mt_91c6595d59434a73",
+   "vector_sync": "success",
+   "updated_at": "2026-12-03T04:19:38.539509000+00:00",
+   "knowledge_material_ids": [],
+   "background": "[working_binding:a3233b01-4b7f-465b-a1a2-0b87948d3c33] direct built from raw inputs",
+   "usage": [],
+   "text_language": "en"
+  }
+ ],
+ "edges": []
+}
