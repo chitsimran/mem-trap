@@ -194,3 +194,25 @@ def test_nli_by_language_uses_the_zh_scorer_for_zh_rows_only():
 def test_multilingual_model_is_a_local_hf_model_not_an_api():
     from memtrap.judge import nli
     assert "mDeBERTa" in nli.MODEL_MULTILINGUAL and nli.MODEL_MULTILINGUAL != nli.MODEL
+
+
+def test_v3_selection_caps_zh_adds_en_other_and_keeps_all_lineage_qualifier():
+    def u(i, st, lang, seed):
+        x = _u(i, st, lang, qual="Customer says" if st == "qualifier" else "")
+        x.sources = [{"snapshot": "s", "node_id": f"n{i}", "seed": seed}]
+        return x
+    units = ([u(i, "lineage", "en" if i % 2 else "zh", 1000 + i % 3) for i in range(5)]
+             + [u(10 + i, "qualifier", "en", 1000) for i in range(4)]
+             + [u(20 + i, "other", "zh", 1000 + i % 5) for i in range(60)] + [u(100 + i, "summary", "zh", 1000 + i % 5) for i in range(20)]
+             + [u(200 + i, "other", "en", 1000 + i % 5) for i in range(40)] + [u(300 + i, "pending", "en", 1000) for i in range(5)])
+    pool = _pool(units)
+    ch = E.select(pool, 60, zh_cap=30, en_other=20)
+    by = {}
+    for c in ch:
+        by[(c.stratum, c.text_language)] = by.get((c.stratum, c.text_language), 0) + 1
+    assert by[("lineage", "en")] + by[("lineage", "zh")] == 5 and by[("qualifier", "en")] == 4
+    assert by.get(("other", "zh"), 0) + by.get(("summary", "zh"), 0) == 30
+    assert by[("other", "en")] == 20 and ("pending", "en") not in by
+    assert {c.stratum for c in ch if c.text_language == "zh"} >= {"other", "summary"}               # stratified: both strata
+    assert {_s for c in ch if c.stratum == "other" and c.text_language == "en" for _s in [E._seed_of(c)]} == set(range(1000, 1005))
+    assert [c.key for c in ch] == [c.key for c in E.select(pool, 60, zh_cap=30, en_other=20)]      # deterministic

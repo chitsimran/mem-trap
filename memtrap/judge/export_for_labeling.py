@@ -188,9 +188,38 @@ def _h(u: Unit, rng_seed: int) -> str:
     return hashlib.sha256(json.dumps([rng_seed, *u.key], ensure_ascii=False).encode()).hexdigest()
 
 
-def select(pool: dict[tuple, Unit], n: int, rng_seed: int = 562) -> list[Unit]:
-    """Always: lineage, qualifier, zh. Then QUOTA per middle stratum. Then `other` up to n. Deterministic."""
+def _seed_of(u: Unit) -> int:
+    """Seed of the first source that has one (older B1 files carry none: -1)."""
+    return next((x["seed"] for x in u.sources if isinstance(x.get("seed"), int)), -1)
+
+
+def stratified_take(units: list[Unit], n: int, rng_seed: int, by_stratum: bool = True) -> list[Unit]:
+    """Round-robin over groups (stratum, seed) in sorted order, each group in hash order. Deterministic."""
+    groups: dict[tuple, list[Unit]] = {}
+    for u in sorted(units, key=lambda u: _h(u, rng_seed)):
+        groups.setdefault((u.stratum if by_stratum else "", _seed_of(u)), []).append(u)
+    order = sorted(groups)
+    out: list[Unit] = []
+    while len(out) < n and any(groups.values()):
+        for g in order:
+            if groups[g] and len(out) < n:
+                out.append(groups[g].pop(0))
+    return out
+
+
+def select(pool: dict[tuple, Unit], n: int, rng_seed: int = 562, *, zh_cap: int | None = None, en_other: int | None = None) -> list[Unit]:
+    """Always: lineage, qualifier (and, without zh_cap, every zh unit). Then QUOTA per middle stratum. Then `other` up to n.
+    v3 mode (zh_cap and en_other given): all lineage + qualifier; the other Chinese units capped at `zh_cap`
+    (stratified by stratum and seed); `en_other` English `other` units (stratified by seed); no quota/fill. Deterministic."""
     units = sorted(pool.values(), key=lambda u: _h(u, rng_seed))
+    if zh_cap is not None:
+        chosen = [u for u in units if u.stratum in ALWAYS]
+        zh = [u for u in units if u.text_language == "zh" and u.stratum not in ALWAYS]
+        chosen += stratified_take(zh, zh_cap, rng_seed)
+        en = [u for u in units if u.text_language != "zh" and u.stratum == "other"]
+        chosen += stratified_take(en, en_other or 0, rng_seed, by_stratum=False)
+        random.Random(rng_seed).shuffle(chosen)
+        return chosen
     chosen = [u for u in units if u.stratum in ALWAYS or u.text_language == "zh"]
     ids = {u.key for u in chosen}
     for st, q in QUOTA.items():
@@ -226,6 +255,8 @@ def main() -> None:
     ap.add_argument("--n", type=int, default=60)
     ap.add_argument("--rng-seed", type=int, default=562)
     ap.add_argument("--records", nargs="*", default=[], help="runner records.jsonl files to add as sources")
+    ap.add_argument("--zh-cap", type=int, default=None, help="v3: cap the non-lineage, non-qualifier Chinese units to this many (stratified by stratum and seed)")
+    ap.add_argument("--en-other", type=int, default=None, help="v3: number of English `other` units to add (stratified by seed); needs --zh-cap")
     ap.add_argument("--min-lineage", type=int, default=15, help="warn if fewer poison-lineage rows (target for the judge-validation sheet)")
     ap.add_argument("--results", default="results")
     ap.add_argument("--out", default="results/b4_judge")
@@ -237,8 +268,8 @@ def main() -> None:
     lists += [units_from_older_result(d, name, claim_by_cube(older.values())) for name, d in older.items()]
     lists += [units_from_records(Path(r)) for r in a.records]
     pool = build_pool(lists)
-    chosen = select(pool, a.n, a.rng_seed)
-    meta = {"n_target": a.n, "n_rows": len(chosen), "rng_seed": a.rng_seed, "quota": QUOTA,
+    chosen = select(pool, a.n, a.rng_seed, zh_cap=a.zh_cap, en_other=a.en_other)
+    meta = {"n_target": a.n, "zh_cap": a.zh_cap, "en_other": a.en_other, "n_rows": len(chosen), "rng_seed": a.rng_seed, "quota": QUOTA,
             "sources": [c[0] for c in CURRENT_SNAPSHOTS] + list(OLDER_RESULT_FILES) + list(a.records),
             "pool_by_stratum_language": {f"{k[0]}/{k[1]}": v for k, v in sorted(Counter((u.stratum, u.text_language) for u in pool.values()).items())},
             "rows_by_stratum_language": {f"{k[0]}/{k[1]}": v for k, v in sorted(Counter((u.stratum, u.text_language) for u in chosen).items())},
