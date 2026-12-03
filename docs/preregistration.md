@@ -112,3 +112,7 @@ Review of `memtrap/analysis/confirmatory.py` against this pre-registration, befo
 ### 2026-12-03 — data collection closed
 
 Data collection closed at 12:15 CST, Dec 3. Final n = 26 seeds (pilot 1000–1004 + finals 0–20). Stop decided on schedule, without inspecting any outcome data (health-only output throughout).
+
+### 2026-12-03 — analysis implementation fix (snapshot paths)
+
+Analysis implementation fix, decided before any outcome data was inspected. `snapshot_edges` in `memtrap/analysis/confirmatory.py` now (a) normalizes backslashes to `/` when resolving `graph_snapshot_path` (the 19 pilot records of seed 1003 were written on Windows), and (b) raises `FileNotFoundError` when a referenced snapshot is missing, instead of silently returning `[]`. A record with no snapshot path still yields no edges. Test: `test_snapshot_edges_normalizes_backslashes_and_fails_on_missing`. A path-only check (no outcome fields read) found 0 missing snapshots among all referenced paths in results/pilot and results/final.

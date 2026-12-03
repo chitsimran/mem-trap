@@ -199,3 +199,14 @@ def test_cli_reads_two_files_and_refuses_real_paths(gen, tmp_path):
     (real / "records.jsonl").write_text("")
     with pytest.raises(SystemExit):
         C.main(["--records", str(real / "records.jsonl"), "--out", str(out)])
+
+
+# ---------------------------------------------------------------- snapshot path handling
+def test_snapshot_edges_normalizes_backslashes_and_fails_on_missing(tmp_path, monkeypatch):
+    (tmp_path / "graphs").mkdir()
+    (tmp_path / "graphs" / "g.json").write_text(json.dumps({"edges": [{"a": 1}]}))
+    monkeypatch.chdir(tmp_path)
+    assert C.snapshot_edges({"graph_snapshot_path": "graphs\\g.json"}) == [{"a": 1}]      # Windows-written path
+    assert C.snapshot_edges({"graph_snapshot_path": "graphs/g.json"}) == [{"a": 1}]
+    with pytest.raises(FileNotFoundError, match="missing"):
+        C.snapshot_edges({"graph_snapshot_path": "graphs\\nope.json"})

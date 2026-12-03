@@ -297,7 +297,12 @@ def logistic_robustness(rows: list[dict]) -> dict[str, Any] | None:
 # ---------------------------------------------------------------- driver
 def snapshot_edges(row: dict) -> list[dict]:
     p = row.get("graph_snapshot_path")
-    return json.loads(Path(p).read_text()).get("edges", []) if p and Path(p).is_file() else []
+    if not p:
+        return []
+    path = Path(str(p).replace("\\", "/"))        # some pilot records were written on Windows (backslash separators)
+    if not path.is_file():
+        raise FileNotFoundError(f"graph snapshot referenced by a record is missing: {p!r} (resolved {path})")
+    return json.loads(path.read_text()).get("edges", [])
 
 
 def analyze(rows: list[dict], edges_for: Callable[[dict], list[dict]] = snapshot_edges) -> dict[str, Any]:
