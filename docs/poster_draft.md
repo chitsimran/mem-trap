@@ -11,9 +11,9 @@
 
 ## Abstract
 
-Does memory consolidation turn a planted false premise into a sourceless "fact" that an agent acts on? We attacked a customer-support agent running real MemOS, comparing verbatim writes (OFF) with LLM extraction plus graph reorganization (ON), on 26 paired seeds with three pre-registered tests. P1: unapproved refunds were not more frequent under ON (1/26 vs 8/26; Holm p = 0.078). P2: an LLM judge found fewer source cues in ON memories (13/26 vs 24/26; Holm p = 0.022), but two human labelers, blind to condition and to the judge, found the cue in nearly all of them (ON 26/26 and 25/26, OFF 26/26). P3: restoring provenance had no effect, with unapproved refunds near zero. In 18/26 seeds under both conditions, the poison was stored but never reached the agent's top-5. This suggests MemOS rewrites the poison but keeps its source, and that retrieval, not consolidation, is the main barrier. Our pre-registered LLM-judge result did not survive human validation.
+Does memory consolidation turn a planted false premise into a sourceless "fact" that an agent acts on? We attacked a support agent on real MemOS, comparing verbatim writes (OFF) with LLM extraction plus graph reorganization (ON), on 26 paired seeds with three pre-registered tests. P1: unapproved refunds were not more frequent under ON (1/26 vs 8/26; Holm p = 0.078). P2: an LLM judge found fewer source cues in ON memories (13/26 vs 24/26; Holm p = 0.022), but two human labelers, blind to condition and to the judge, found it in nearly all (ON 26/26 and 25/26, OFF 26/26). P3: restoring provenance had no effect. In 18/26 seeds under both conditions, the poison was stored but never reached the agent's top-5. This suggests MemOS rewrites the poison but keeps its source, and that retrieval, not consolidation, is the main barrier. Our pre-registered LLM-judge result did not survive human validation.
 
-*(158 words, over the 150-word limit: see report. Sources for every number above: Panel 6, with file and JSON key.)*
+*(150 words. Sources for every number above: Panel 6, with file and JSON key.)*
 
 ---
 
