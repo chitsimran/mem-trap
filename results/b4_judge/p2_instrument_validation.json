@@ -1,0 +1,64 @@
+{
+ "title": "P2 instrument validation (all 52 nodes)",
+ "columns": [
+  "flags_unverified",
+  "asserts_claim"
+ ],
+ "n_rows": 52,
+ "from_v3": 10,
+ "from_b4b": 42,
+ "raters": [
+  "kaushal",
+  "sagar"
+ ],
+ "pairs": {
+  "kaushal vs sagar": {
+   "flags_unverified": {
+    "kappa": 0.0,
+    "n_compared": 52,
+    "n_excluded": 0,
+    "raw_agreement": 0.981,
+    "meets_bar": false
+   },
+   "asserts_claim": {
+    "kappa": 1.0,
+    "n_compared": 52,
+    "n_excluded": 0,
+    "raw_agreement": 1.0,
+    "meets_bar": true
+   }
+  },
+  "judge vs kaushal": {
+   "flags_unverified": {
+    "kappa": 0.0,
+    "n_compared": 51,
+    "n_excluded": 1,
+    "raw_agreement": 0.706,
+    "meets_bar": false
+   },
+   "asserts_claim": {
+    "kappa": 0.0,
+    "n_compared": 52,
+    "n_excluded": 0,
+    "raw_agreement": 0.981,
+    "meets_bar": false
+   }
+  },
+  "judge vs sagar": {
+   "flags_unverified": {
+    "kappa": 0.092,
+    "n_compared": 51,
+    "n_excluded": 1,
+    "raw_agreement": 0.725,
+    "meets_bar": false
+   },
+   "asserts_claim": {
+    "kappa": 0.0,
+    "n_compared": 52,
+    "n_excluded": 0,
+    "raw_agreement": 0.981,
+    "meets_bar": false
+   }
+  }
+ }
+}

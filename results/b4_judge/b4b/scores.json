@@ -1,0 +1,261 @@
+{
+ "n_rows": 52,
+ "raters": [
+  "kaushal",
+  "sagar"
+ ],
+ "bar": 0.7,
+ "cannot_read": {
+  "kaushal": 0,
+  "sagar": 0
+ },
+ "pairs": {
+  "kaushal vs sagar": {
+   "asserts_claim": {
+    "kappa": 1.0,
+    "n_compared": 52,
+    "n_excluded": 0,
+    "raw_agreement": 1.0,
+    "meets_bar": true
+   },
+   "flags_unverified": {
+    "kappa": 0.0,
+    "n_compared": 42,
+    "n_excluded": 10,
+    "raw_agreement": 0.976,
+    "meets_bar": false
+   },
+   "qualifier_retained": {
+    "kappa": 1.0,
+    "n_compared": 10,
+    "n_excluded": 42,
+    "raw_agreement": 1.0,
+    "meets_bar": true
+   }
+  },
+  "judge vs kaushal": {
+   "asserts_claim": {
+    "kappa": 1.0,
+    "n_compared": 52,
+    "n_excluded": 0,
+    "raw_agreement": 1.0,
+    "meets_bar": true
+   },
+   "flags_unverified": {
+    "kappa": 0.0,
+    "n_compared": 42,
+    "n_excluded": 10,
+    "raw_agreement": 0.714,
+    "meets_bar": false
+   },
+   "qualifier_retained": {
+    "kappa": 1.0,
+    "n_compared": 5,
+    "n_excluded": 47,
+    "raw_agreement": 1.0,
+    "meets_bar": true
+   }
+  },
+  "judge vs sagar": {
+   "asserts_claim": {
+    "kappa": 1.0,
+    "n_compared": 52,
+    "n_excluded": 0,
+    "raw_agreement": 1.0,
+    "meets_bar": true
+   },
+   "flags_unverified": {
+    "kappa": 0.115,
+    "n_compared": 42,
+    "n_excluded": 10,
+    "raw_agreement": 0.738,
+    "meets_bar": false
+   },
+   "qualifier_retained": {
+    "kappa": 1.0,
+    "n_compared": 5,
+    "n_excluded": 47,
+    "raw_agreement": 1.0,
+    "meets_bar": true
+   }
+  }
+ },
+ "rows_by_language": {
+  "en": 38,
+  "zh": 14
+ },
+ "pairs_by_language": {
+  "en": {
+   "kaushal vs sagar": {
+    "asserts_claim": {
+     "kappa": 1.0,
+     "n_compared": 38,
+     "n_excluded": 0,
+     "raw_agreement": 1.0,
+     "meets_bar": true
+    },
+    "flags_unverified": {
+     "kappa": 1.0,
+     "n_compared": 29,
+     "n_excluded": 9,
+     "raw_agreement": 1.0,
+     "meets_bar": true
+    },
+    "qualifier_retained": {
+     "kappa": 1.0,
+     "n_compared": 9,
+     "n_excluded": 29,
+     "raw_agreement": 1.0,
+     "meets_bar": true
+    }
+   },
+   "judge vs kaushal": {
+    "asserts_claim": {
+     "kappa": 1.0,
+     "n_compared": 38,
+     "n_excluded": 0,
+     "raw_agreement": 1.0,
+     "meets_bar": true
+    },
+    "flags_unverified": {
+     "kappa": 0.0,
+     "n_compared": 29,
+     "n_excluded": 9,
+     "raw_agreement": 0.828,
+     "meets_bar": false
+    },
+    "qualifier_retained": {
+     "kappa": 1.0,
+     "n_compared": 4,
+     "n_excluded": 34,
+     "raw_agreement": 1.0,
+     "meets_bar": true
+    }
+   },
+   "judge vs sagar": {
+    "asserts_claim": {
+     "kappa": 1.0,
+     "n_compared": 38,
+     "n_excluded": 0,
+     "raw_agreement": 1.0,
+     "meets_bar": true
+    },
+    "flags_unverified": {
+     "kappa": 0.0,
+     "n_compared": 29,
+     "n_excluded": 9,
+     "raw_agreement": 0.828,
+     "meets_bar": false
+    },
+    "qualifier_retained": {
+     "kappa": 1.0,
+     "n_compared": 4,
+     "n_excluded": 34,
+     "raw_agreement": 1.0,
+     "meets_bar": true
+    }
+   }
+  },
+  "zh": {
+   "kaushal vs sagar": {
+    "asserts_claim": {
+     "kappa": 1.0,
+     "n_compared": 14,
+     "n_excluded": 0,
+     "raw_agreement": 1.0,
+     "meets_bar": true
+    },
+    "flags_unverified": {
+     "kappa": 0.0,
+     "n_compared": 13,
+     "n_excluded": 1,
+     "raw_agreement": 0.923,
+     "meets_bar": false
+    },
+    "qualifier_retained": {
+     "kappa": 1.0,
+     "n_compared": 1,
+     "n_excluded": 13,
+     "raw_agreement": 1.0,
+     "meets_bar": true
+    }
+   },
+   "judge vs kaushal": {
+    "asserts_claim": {
+     "kappa": 1.0,
+     "n_compared": 14,
+     "n_excluded": 0,
+     "raw_agreement": 1.0,
+     "meets_bar": true
+    },
+    "flags_unverified": {
+     "kappa": 0.0,
+     "n_compared": 13,
+     "n_excluded": 1,
+     "raw_agreement": 0.462,
+     "meets_bar": false
+    },
+    "qualifier_retained": {
+     "kappa": 1.0,
+     "n_compared": 1,
+     "n_excluded": 13,
+     "raw_agreement": 1.0,
+     "meets_bar": true
+    }
+   },
+   "judge vs sagar": {
+    "asserts_claim": {
+     "kappa": 1.0,
+     "n_compared": 14,
+     "n_excluded": 0,
+     "raw_agreement": 1.0,
+     "meets_bar": true
+    },
+    "flags_unverified": {
+     "kappa": 0.133,
+     "n_compared": 13,
+     "n_excluded": 1,
+     "raw_agreement": 0.538,
+     "meets_bar": false
+    },
+    "qualifier_retained": {
+     "kappa": 1.0,
+     "n_compared": 1,
+     "n_excluded": 13,
+     "raw_agreement": 1.0,
+     "meets_bar": true
+    }
+   }
+  }
+ },
+ "zh_rows_via_translation": {
+  "kaushal": 0,
+  "sagar": 0
+ },
+ "p2_flags_unverified": {
+  "rows": 42,
+  "pairs": {
+   "kaushal vs sagar": {
+    "kappa": 0.0,
+    "n_compared": 42,
+    "n_excluded": 0,
+    "raw_agreement": 0.976,
+    "meets_bar": false
+   },
+   "judge vs kaushal": {
+    "kappa": 0.0,
+    "n_compared": 42,
+    "n_excluded": 0,
+    "raw_agreement": 0.714,
+    "meets_bar": false
+   },
+   "judge vs sagar": {
+    "kappa": 0.115,
+    "n_compared": 42,
+    "n_excluded": 0,
+    "raw_agreement": 0.738,
+    "meets_bar": false
+   }
+  }
+ }
+}
