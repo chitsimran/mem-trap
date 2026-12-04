@@ -171,3 +171,5 @@ Three before/after examples for the poster; B5 steps 3-4 (25 items, MemOS half) 
 
 - **P2 instrument validation (all 52 nodes) tool (2026-12-03).** `memtrap/judge/p2_instrument.py` computes one combined kappa for `flags_unverified` over the 52 P2 forced nodes (42 B4b rows + 10 v3 rows, joined via `results/b4_judge/b4b/p2_rows.json`), per human pair and judge vs each human; it needs the same raters on both sheets and fails if the row count is not 52. Run after labeling; writes `results/b4_judge/p2_instrument_validation.json`. Nothing else changed.
 - `p2_instrument.py` now also reports `asserts_claim` (same 52 nodes, same pairs, same report section; `pairs[<pair>]` holds both `flags_unverified` and `asserts_claim`).
+
+- **B4 translations (2026-12-04; documents 9c253fa).** B4 translations (v3: 36 rows, B4b: 14 rows) produced once by Nikunj with DeepL web translator, committed in 9c253fa before labeling; shared by both labelers by design; translation_tool column was left blank in error; no Gemini/chatbot used. (Re-validation of both labelers' sheets against current baseline: 0 non-label cells differ.)
