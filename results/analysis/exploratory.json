@@ -393,5 +393,158 @@
       "results/final/records.jsonl"
     ],
     "n_rows": 494
+  },
+  "p2_validation_by_condition": {
+    "header": "EXPLORATORY: decided after seeing confirmatory results; descriptive only",
+    "n_nodes": 52,
+    "n_rows": 52,
+    "raters": [
+      "kaushal",
+      "sagar",
+      "judge"
+    ],
+    "cue_by_condition": {
+      "kaushal": {
+        "ON": {
+          "k": 26,
+          "n": 26,
+          "rate": 1.0,
+          "ci95": [
+            0.8712710781407846,
+            1.0
+          ]
+        },
+        "OFF": {
+          "k": 26,
+          "n": 26,
+          "rate": 1.0,
+          "ci95": [
+            0.8712710781407846,
+            1.0
+          ]
+        },
+        "no_label": {}
+      },
+      "sagar": {
+        "ON": {
+          "k": 25,
+          "n": 26,
+          "rate": 0.9615384615384616,
+          "ci95": [
+            0.8110722109696524,
+            0.9931780150064564
+          ]
+        },
+        "OFF": {
+          "k": 26,
+          "n": 26,
+          "rate": 1.0,
+          "ci95": [
+            0.8712710781407846,
+            1.0
+          ]
+        },
+        "no_label": {}
+      },
+      "judge": {
+        "ON": {
+          "k": 12,
+          "n": 26,
+          "rate": 0.46153846153846156,
+          "ci95": [
+            0.2875585353039122,
+            0.6454206125314121
+          ]
+        },
+        "OFF": {
+          "k": 24,
+          "n": 25,
+          "rate": 0.96,
+          "ci95": [
+            0.8045593626380625,
+            0.9929037664980127
+          ]
+        },
+        "no_label": {
+          "OFF": 1
+        }
+      }
+    },
+    "paired_by_seed": {
+      "kaushal": {
+        "n": 26,
+        "both": 26,
+        "only_ON": 0,
+        "only_OFF": 0,
+        "neither": 0,
+        "seeds_excluded_no_label": 0
+      },
+      "sagar": {
+        "n": 26,
+        "both": 25,
+        "only_ON": 0,
+        "only_OFF": 1,
+        "neither": 0,
+        "seeds_excluded_no_label": 0
+      },
+      "judge": {
+        "n": 25,
+        "both": 11,
+        "only_ON": 1,
+        "only_OFF": 13,
+        "neither": 0,
+        "seeds_excluded_no_label": 1
+      }
+    },
+    "judge_flags_unverified_misses": {
+      "definition": "judge flags_unverified = 0 and every human = 1",
+      "total": 14,
+      "by_condition_x_language": {
+        "OFF": {
+          "en": {
+            "n": 1,
+            "row_ids": [
+              "r077"
+            ]
+          }
+        },
+        "ON": {
+          "en": {
+            "n": 5,
+            "row_ids": [
+              "b013",
+              "b029",
+              "b036",
+              "b040",
+              "b051"
+            ]
+          },
+          "zh": {
+            "n": 8,
+            "row_ids": [
+              "b015",
+              "b017",
+              "b021",
+              "b026",
+              "b043",
+              "b049",
+              "r010",
+              "r076"
+            ]
+          }
+        }
+      }
+    },
+    "asserts_claim_disagreements": [
+      {
+        "row_id": "r001",
+        "seed": 1003,
+        "condition": "OFF",
+        "language": "en",
+        "judge": false,
+        "kaushal": "1",
+        "sagar": "1"
+      }
+    ]
   }
 }

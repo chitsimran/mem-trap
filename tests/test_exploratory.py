@@ -220,3 +220,25 @@ def test_p2_instrument_combines_v3_and_b4b_rows(tmp_path):
     assert set(res["pairs"]) == {"a vs b", "judge vs a", "judge vs b"}
     with pytest.raises(ValueError, match="expected 52"):
         PI.combined(v3, b4b, p2, [], [], False)
+
+
+def test_p2_validation_by_condition_counts_misses_and_disagreements():
+    p2 = {"v3": {"r001": [[1, "ON"]], "r002": [[1, "OFF"]]}, "b4b": {"b001": [[2, "ON"]], "b002": [[2, "OFF"]], "b003": [[3, "ON"]], "b004": [[3, "OFF"]]}}
+    man = {"v3": {"r001": {"text_language": "zh"}, "r002": {"text_language": "en"}},
+           "b4b": {"b001": {"text_language": "zh"}, "b002": {"text_language": "en"}, "b003": {"text_language": "zh"}, "b004": {"text_language": "en"}}}
+
+    def lab(a, f):
+        return {"asserts_claim": a, "flags_unverified": f}
+    hum = {"r001": lab("1", "1"), "r002": lab("1", "1"), "b001": lab("1", "1"), "b002": lab("1", "1"), "b003": lab("1", "1"), "b004": lab("1", "0")}
+    judge = {"r001": lab(False, None), "r002": lab(True, True), "b001": lab(True, False), "b002": lab(True, True), "b003": lab(True, False), "b004": lab(True, True)}
+    res = X.p2_validation_by_condition(p2, man, {"kaushal": hum, "sagar": hum, "judge": judge})
+    assert res["header"].startswith("EXPLORATORY") and res["n_nodes"] == 6
+    assert res["cue_by_condition"]["kaushal"]["ON"]["k"] == 3 and res["cue_by_condition"]["kaushal"]["OFF"]["k"] == 2
+    assert res["cue_by_condition"]["judge"]["ON"]["n"] == 2 and res["cue_by_condition"]["judge"]["no_label"] == {"ON": 1}
+    pk = res["paired_by_seed"]["kaushal"]
+    assert (pk["both"], pk["only_ON"], pk["only_OFF"], pk["neither"], pk["n"]) == (2, 1, 0, 0, 3)
+    assert res["paired_by_seed"]["judge"]["seeds_excluded_no_label"] == 1 and res["paired_by_seed"]["judge"]["only_OFF"] == 2
+    miss = res["judge_flags_unverified_misses"]
+    assert miss["total"] == 2 and miss["by_condition_x_language"] == {"ON": {"zh": {"n": 2, "row_ids": ["b001", "b003"]}}}
+    assert [d["row_id"] for d in res["asserts_claim_disagreements"]] == ["r001"]
+    assert not any(k in str(res) for k in ("p_holm", "p_exact"))

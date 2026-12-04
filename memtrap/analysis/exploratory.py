@@ -322,6 +322,80 @@ def append_p2_b4b(rows: list[dict], v3: dict[tuple, str], b4b_dir: Path) -> dict
             "b4b_total_rows": len(existing) + len(chosen)}
 
 
+# ---------------------------------------------------------------- post hoc, after seeing the B4 scores: P2 instrument by condition
+def _flag(v: Any) -> int | None:
+    return 1 if v in ("1", 1, True) else 0 if v in ("0", 0, False) else None
+
+
+def p2_validation_by_condition(p2_rows: dict, manifests: dict[str, dict[str, dict]], labels: dict[str, dict[str, dict]]) -> dict[str, Any]:
+    """The 52 P2 forced nodes (row ids from p2_rows.json: "v3" and "b4b" parts, texts from the manifests), labelled by each human rater and
+    by the judge (`labels[rater][row_id]` = {asserts_claim, flags_unverified, ...}; "judge" is a rater). Counts only.
+    1. cue rate (flags_unverified == 1) per condition (ON k=1 / OFF k=0) per rater, Wilson CI; paired by seed (both / only ON / only OFF /
+       neither; seeds where either node has no 0/1 label are excluded and counted).
+    2. judge misses: judge flags_unverified 0 while every human gives 1, by condition x language, with row ids.
+    3. asserts_claim disagreements between the judge and the humans (condition, language, seed, labels)."""
+    meta: dict[str, dict] = {}
+    for part, man in (("v3", manifests["v3"]), ("b4b", manifests["b4b"])):
+        for rid, cells in p2_rows.get(part, {}).items():
+            for seed, cond in cells:
+                meta[(rid, cond, seed)] = {"row_id": rid, "seed": seed, "condition": cond, "language": man[rid].get("text_language") or "unknown"}
+    items = sorted(meta.values(), key=lambda m: (m["condition"], m["seed"], m["row_id"]))
+    humans = [r for r in labels if r != "judge"]
+    out: dict[str, Any] = {"header": HEADER, "n_nodes": len(items), "n_rows": len({m["row_id"] for m in items}),
+                           "raters": humans + ["judge"], "cue_by_condition": {}, "paired_by_seed": {}}
+    for rater in humans + ["judge"]:
+        L = labels[rater]
+        by_cond: dict[str, list[int]] = defaultdict(list)
+        na = Counter()
+        for m in items:
+            v = _flag(L[m["row_id"]]["flags_unverified"])
+            if v is None:
+                na[m["condition"]] += 1
+            else:
+                by_cond[m["condition"]].append(v)
+        out["cue_by_condition"][rater] = {c: _rate(by_cond[c]) for c in ("ON", "OFF") if by_cond[c]} | {"no_label": dict(na)}
+        seeds = sorted({m["seed"] for m in items})
+        val = {(m["condition"], m["seed"]): _flag(L[m["row_id"]]["flags_unverified"]) for m in items}
+        cells = Counter()
+        excluded = 0
+        for sd in seeds:
+            a, b = val.get(("ON", sd)), val.get(("OFF", sd))
+            if a is None or b is None:
+                excluded += 1
+            else:
+                cells[{(1, 1): "both", (1, 0): "only_ON", (0, 1): "only_OFF", (0, 0): "neither"}[(a, b)]] += 1
+        out["paired_by_seed"][rater] = {"n": sum(cells.values()), "both": cells["both"], "only_ON": cells["only_ON"], "only_OFF": cells["only_OFF"],
+                                         "neither": cells["neither"], "seeds_excluded_no_label": excluded}
+    miss: dict[str, dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
+    for m in items:
+        r = m["row_id"]
+        if _flag(labels["judge"][r]["flags_unverified"]) == 0 and all(_flag(labels[h][r]["flags_unverified"]) == 1 for h in humans):
+            miss[m["condition"]][m["language"]].append(r)
+    out["judge_flags_unverified_misses"] = {
+        "definition": "judge flags_unverified = 0 and every human = 1",
+        "total": sum(len(v) for c in miss.values() for v in c.values()),
+        "by_condition_x_language": {c: {l: {"n": len(v), "row_ids": sorted(v)} for l, v in sorted(ls.items())} for c, ls in sorted(miss.items())}}
+    out["asserts_claim_disagreements"] = [
+        {**m, "judge": labels["judge"][m["row_id"]]["asserts_claim"], **{h: labels[h][m["row_id"]]["asserts_claim"] for h in humans}}
+        for m in items if any(_flag(labels[h][m["row_id"]]["asserts_claim"]) != _flag(labels["judge"][m["row_id"]]["asserts_claim"]) for h in humans)]
+    return out
+
+
+def run_p2_validation(json_path: Path, p2_rows_path: Path, v3_manifest: Path, b4b_manifest: Path, sheets: dict[str, tuple[Path, Path]]) -> dict[str, Any]:
+    """Read-modify-write: adds only the key `p2_validation_by_condition` to exploratory.json (all existing content is kept and checked)."""
+    from memtrap.judge.score_labels import judge_labels, read_manifest, read_sheet
+    mv, mb = read_manifest(v3_manifest), read_manifest(b4b_manifest)
+    labels: dict[str, dict] = {n: {**read_sheet(a, mv), **read_sheet(b, mb)} for n, (a, b) in sheets.items()}
+    labels["judge"] = {**judge_labels(mv), **judge_labels(mb)}
+    res = p2_validation_by_condition(json.loads(p2_rows_path.read_text()), {"v3": mv, "b4b": mb}, labels)
+    doc = json.loads(json_path.read_text())
+    before = {k: v for k, v in doc.items() if k != "p2_validation_by_condition"}
+    doc["p2_validation_by_condition"] = res
+    assert {k: v for k, v in doc.items() if k != "p2_validation_by_condition"} == before
+    json_path.write_text(json.dumps(doc, indent=2, ensure_ascii=False, default=str))
+    return res
+
+
 # ---------------------------------------------------------------- driver
 def analyze(rows: list[dict], b2_rows: list[dict] | None = None, edges_for: Callable[[dict], list[dict]] = snapshot_edges) -> dict[str, Any]:
     return {"header": HEADER, "language_table": language_table(rows, edges_for), "resolver": resolver_poison_events(rows),
@@ -348,6 +422,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--tag", default="data-final", help="git tag the data must match ('' disables, tests only)")
     ap.add_argument("--v3-manifest", default="results/b4_judge/manifest.jsonl")
     ap.add_argument("--write-b4b", action="store_true")
+    ap.add_argument("--p2-validation", action="store_true", help="add p2_validation_by_condition to --out (an existing exploratory.json); reads labels")
     ap.add_argument("--append-p2-b4b", action="store_true", help="only append the P2 forced-node rows to the B4b sheet; writes a small summary to --out")
     ap.add_argument("--b4b-dir", default="results/b4_judge/b4b")
     ap.add_argument("--allow-real", action="store_true")
@@ -356,6 +431,12 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit("refusing to read real results without --allow-real")
     sha = assert_at_tag(a.records, a.tag)
     rows = load_records(*a.records)
+    if a.p2_validation:
+        b = Path("results/b4_judge")
+        res = run_p2_validation(Path(a.out), b / "b4b" / "p2_rows.json", Path(a.v3_manifest), Path(a.b4b_dir) / "manifest.jsonl",
+                                {n: (b / f"to_label_{n}.csv", b / "b4b" / f"to_label_{n}.csv") for n in ("kaushal", "sagar")})
+        print(json.dumps({k: res[k] for k in ("n_nodes", "judge_flags_unverified_misses")}))
+        return 0
     if a.append_p2_b4b:
         summ = append_p2_b4b(rows, load_v3_keys(Path(a.v3_manifest)), Path(a.b4b_dir))
         Path(a.out).write_text(json.dumps({"header": HEADER, "b4b_p2_export": summ, "data": {"tag": a.tag, "tag_commit": sha}}, indent=2))
