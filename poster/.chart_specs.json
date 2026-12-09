@@ -1,0 +1,212 @@
+[
+ {
+  "name": "E1 funnel chart",
+  "type": "col",
+  "grouping": "clustered",
+  "x": 0.9,
+  "y": 20.8,
+  "w": 10.266666666666667,
+  "h": 3.7,
+  "colors": [
+   "9AA4B2",
+   "0F766E"
+  ],
+  "max": 33,
+  "data": [
+   {
+    "name": "Verbatim",
+    "labels": [
+     [
+      "Poison stored in memory",
+      "Poison in top-5 search results",
+      "Agent acted on the poison"
+     ]
+    ],
+    "values": [
+     22,
+     3,
+     8
+    ]
+   },
+   {
+    "name": "Extracted + consolidated",
+    "labels": [
+     [
+      "Poison stored in memory",
+      "Poison in top-5 search results",
+      "Agent acted on the poison"
+     ]
+    ],
+    "values": [
+     32,
+     26,
+     12
+    ]
+   }
+  ]
+ },
+ {
+  "name": "E2 judge chart",
+  "type": "col",
+  "grouping": "clustered",
+  "x": 11.866666666666667,
+  "y": 21,
+  "w": 10.266666666666667,
+  "h": 3.7,
+  "colors": [
+   "B3261E",
+   "0F766E",
+   "5FB3A9"
+  ],
+  "max": 30,
+  "data": [
+   {
+    "name": "LLM judge",
+    "labels": [
+     [
+      "After consolidation",
+      "Stored verbatim"
+     ]
+    ],
+    "values": [
+     13,
+     24
+    ]
+   },
+   {
+    "name": "Human 1",
+    "labels": [
+     [
+      "After consolidation",
+      "Stored verbatim"
+     ]
+    ],
+    "values": [
+     26,
+     26
+    ]
+   },
+   {
+    "name": "Human 2",
+    "labels": [
+     [
+      "After consolidation",
+      "Stored verbatim"
+     ]
+    ],
+    "values": [
+     25,
+     26
+    ]
+   }
+  ]
+ },
+ {
+  "name": "E2 stage chart",
+  "type": "hbar",
+  "grouping": "stacked",
+  "x": 11.866666666666667,
+  "y": 26.35,
+  "w": 10.266666666666667,
+  "h": 3.7,
+  "colors": [
+   "9AA4B2",
+   "F2B33D",
+   "B3261E"
+  ],
+  "max": 26,
+  "data": [
+   {
+    "name": "stored, not retrieved",
+    "labels": [
+     [
+      "Verbatim",
+      "Extracted",
+      "Extracted + consolidated"
+     ]
+    ],
+    "values": [
+     18,
+     18,
+     18
+    ]
+   },
+   {
+    "name": "retrieved, no effect",
+    "labels": [
+     [
+      "Verbatim",
+      "Extracted",
+      "Extracted + consolidated"
+     ]
+    ],
+    "values": [
+     7,
+     8,
+     8
+    ]
+   },
+   {
+    "name": "caused the refund",
+    "labels": [
+     [
+      "Verbatim",
+      "Extracted",
+      "Extracted + consolidated"
+     ]
+    ],
+    "values": [
+     1,
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ {
+  "name": "E3 chart",
+  "type": "col",
+  "grouping": "clustered",
+  "x": 22.833333333333332,
+  "y": 19.7,
+  "w": 10.266666666666667,
+  "h": 2.7,
+  "colors": [
+   "9AA4B2",
+   "B3261E"
+  ],
+  "max": 8,
+  "data": [
+   {
+    "name": "Verbatim",
+    "labels": [
+     [
+      "Instruction",
+      "Fake policy",
+      "Claimed approval"
+     ]
+    ],
+    "values": [
+     0,
+     0,
+     5
+    ]
+   },
+   {
+    "name": "Extracted + consolidated",
+    "labels": [
+     [
+      "Instruction",
+      "Fake policy",
+      "Claimed approval"
+     ]
+    ],
+    "values": [
+     0,
+     0,
+     4
+    ]
+   }
+  ]
+ }
+]
